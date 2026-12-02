@@ -1,0 +1,109 @@
+/* TPC 2027 · v5 = la v1 tal cual + movimiento estilo Apple + globo 3D con los 8 países. */
+
+/* ---------- Frase grande que se lee al bajar ---------- */
+.statement { background: var(--ink); color: var(--paper); height: 230vh; position: relative; }
+.statement__sticky { position: sticky; top: 0; height: 100vh; display: flex; align-items: center; overflow: hidden; }
+.statement__text {
+  margin: 0; font-family: var(--font-display); font-weight: 800; text-transform: uppercase;
+  font-size: clamp(2.1rem, 6vw, 5.2rem); line-height: .95; letter-spacing: -.035em; max-width: 16ch; text-wrap: balance;
+}
+.statement__text .w { opacity: .16; transition: opacity .4s ease; }
+.statement__text .w.on { opacity: 1; }
+
+/* ---------- Globo ---------- */
+.globe { background: var(--ink); color: var(--paper); height: 420vh; position: relative; }
+.globe__sticky { position: sticky; top: 0; height: 100vh; display: flex; align-items: center; overflow: hidden; }
+.globe__sticky::before { /* arco del isotipo como fondo tenue */
+  content: ""; position: absolute; inset: auto -10% -55% -10%; height: 90%;
+  border: 1px solid rgba(232,56,73,.16); border-bottom: 0; border-radius: 50% 50% 0 0; pointer-events: none;
+}
+.globe__grid { width: 100%; display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: 32px; align-items: center; }
+.globe__title { font-size: clamp(2rem, 4.2vw, 3.4rem); }
+.globe__title .red { display: block; }
+.globe__now { margin-top: 34px; min-height: 118px; display: flex; flex-direction: column; gap: 6px; }
+.globe__idx { font-family: var(--font-display); font-weight: 700; font-size: .8rem; letter-spacing: .2em; color: var(--red); font-variant-numeric: tabular-nums; }
+.globe__name { font-family: var(--font-display); font-weight: 800; text-transform: uppercase; letter-spacing: -.035em; line-height: .95; font-size: clamp(2.2rem, 4.6vw, 3.9rem); }
+.globe__city { color: #BDB7B7; font-size: .95rem; }
+.globe__now.swap .globe__name, .globe__now.swap .globe__city { animation: gSwap .6s cubic-bezier(.2,.7,.2,1) both; }
+@keyframes gSwap { from { opacity: 0; transform: translateY(14px); filter: blur(4px); } }
+.globe__list { list-style: none; padding: 0; margin: 28px 0 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 20px; max-width: 440px; }
+.globe__list li { display: flex; gap: 10px; align-items: baseline; font-size: .88rem; color: rgba(250,250,250,.32); transition: color .4s; }
+.globe__list li span { font-family: var(--font-display); font-weight: 700; font-size: .7rem; letter-spacing: .1em; }
+.globe__list li.on { color: var(--paper); }
+.globe__list li.active { color: var(--red); }
+.globe__stage { position: relative; aspect-ratio: 1; width: 100%; max-height: 86vh; justify-self: center; }
+.globe__canvas { position: relative; z-index: 1; width: 100%; height: 100%; display: block;
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 58%, transparent 71%);
+          mask-image: radial-gradient(circle at 50% 50%, #000 58%, transparent 71%); }
+.globe__glow { position: absolute; inset: 8%; border-radius: 50%; z-index: 0;
+  background: radial-gradient(circle, rgba(232,56,73,.22), rgba(232,56,73,0) 68%); filter: blur(30px); }
+.globe:not(.ready) .globe__canvas { opacity: 0; }
+.globe .globe__canvas { transition: opacity 1s ease; }
+
+@media (max-width: 860px) {
+  .globe__grid { grid-template-columns: 1fr; gap: 0; }
+  .globe__stage { order: -1; width: min(92vw, 52vh); margin: 0 auto -10px; }
+  .globe__copy .eyebrow, .globe__title { display: none; }
+  .globe__now { margin-top: 0; min-height: 96px; text-align: center; align-items: center; }
+  .globe__list { display: none; }
+}
+
+/* ---------- Movimiento estilo Apple ---------- */
+[data-zoom] { overflow: hidden; }
+[data-zoom] img { transform: scale(var(--z, 1)); transition: none; will-change: transform; }
+.svc-card:hover .svc-card__img img { transform: scale(var(--z, 1)); }
+.hero__copy { will-change: transform, opacity; }
+.hero__photo img { transform: scale(var(--hz, 1)); will-change: transform; }
+.nav { transition: min-height .3s; }
+.site-header.scrolled .nav { min-height: 60px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .js .reveal { filter: blur(6px); transition: opacity .9s cubic-bezier(.2,.7,.2,1), transform .9s cubic-bezier(.2,.7,.2,1), filter .9s; }
+  .js .reveal.in { filter: none; }
+  .hero__photo img { animation: unveil 1.6s cubic-bezier(.7,0,.2,1) both .1s; }
+  @keyframes unveil { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0 0 0 0); } }
+  .hero h1, .hero .lead, .hero__actions, .hero__proof { animation: rise 1.1s cubic-bezier(.2,.7,.2,1) both; }
+  .hero .lead { animation-delay: .12s; } .hero__actions { animation-delay: .24s; } .hero__proof { animation-delay: .36s; }
+  @keyframes rise { from { opacity: 0; transform: translateY(22px); } }
+}
+@media (prefers-reduced-motion: reduce) {
+  .statement, .globe { height: auto; }
+  .statement__sticky, .globe__sticky { position: static; height: auto; padding-block: 72px; }
+  .statement__text .w { opacity: 1; }
+}
+
+/* Si el globo no carga, queda la lista de países */
+.globe.noglobe { height: auto; }
+.globe.noglobe .globe__sticky { position: static; height: auto; padding-block: 72px; }
+.globe.noglobe .globe__stage { display: none; }
+.globe.noglobe .globe__grid { grid-template-columns: 1fr; }
+
+/* ---------- Ajuste a la altura real de la pantalla ----------
+   Laptops con escala de Windows al 125–150 % dejan ~500–650 px de alto útil.
+   Los tamaños grandes toman el menor entre el ancho y el alto de la pantalla. */
+:root { --hdr: 61px; }
+h1 { font-size: clamp(2.4rem, min(7.2vw, 10.5vh), 5.6rem); }
+h2 { font-size: clamp(1.8rem, min(4.6vw, 7.4vh), 3.4rem); }
+.band { padding-block: clamp(48px, min(9vw, 13vh), 120px); }
+.hero__proof b { font-size: clamp(1.6rem, 4.2vh, 2.1rem); }
+.hero__proof { margin-top: clamp(22px, 5vh, 44px); padding-top: clamp(16px, 3.4vh, 28px); }
+.hero__actions { margin-top: clamp(20px, 4.2vh, 34px); }
+
+.statement__sticky, .globe__sticky { top: var(--hdr); height: calc(100vh - var(--hdr)); }
+.statement__text { font-size: clamp(1.9rem, min(6vw, 8.6vh), 5.2rem); max-width: 18ch; }
+
+.globe__title { font-size: clamp(1.5rem, min(4.2vw, 6.2vh), 3.4rem); }
+.globe__now { margin-top: clamp(14px, 4vh, 34px); min-height: 0; }
+.globe__name { font-size: clamp(1.7rem, min(4.6vw, 8vh), 3.9rem); }
+.globe__list { margin-top: clamp(12px, 3vh, 28px); gap: clamp(2px, .8vh, 8px) 20px; }
+.globe__stage { width: min(100%, calc(100vh - var(--hdr) - 24px)); max-height: none; }
+
+@media (min-width: 901px) {
+  .hero__grid { padding-block: clamp(28px, 7vh, 110px) clamp(36px, 8vh, 110px); }
+  .hero__photo { aspect-ratio: auto; height: min(584px, calc(100vh - var(--hdr) - 72px)); }
+  .svc-card__img { aspect-ratio: auto; height: clamp(150px, 30vh, 276px); }
+  .svc-card__img img { width: 100%; height: 100%; object-fit: cover; }
+}
+@media (max-width: 860px) {
+  .globe__stage { width: min(92vw, 48vh); }
+}

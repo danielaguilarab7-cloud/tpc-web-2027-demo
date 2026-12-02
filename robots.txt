@@ -1,0 +1,4 @@
+# DEMO: al publicar de verdad, quitar el noindex de las paginas.
+User-agent: *
+Allow: /
+Sitemap: https://thepeoplecompany.net/sitemap.xml
