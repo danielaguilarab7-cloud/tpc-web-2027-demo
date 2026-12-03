@@ -104,6 +104,8 @@ ${alternates}
 <link rel="stylesheet" href="${prefix}assets/css/site.css">
 <link rel="stylesheet" href="${prefix}assets/css/v5.css">
 <link rel="stylesheet" href="${prefix}assets/css/v6.css">
+<link rel="stylesheet" href="${prefix}assets/css/v7.css">
+<script>try{if(sessionStorage.getItem("tpcLoaded"))document.documentElement.classList.add("seen")}catch(e){}</script>
 </head>
 <body>`;
 }
@@ -121,15 +123,19 @@ function header(prefix, current, kind) {
     .concat(COUNTRIES.map(c => `<li><a href="${prefix}${c.code}/index.html"${c.code === current ? ' aria-current="page"' : ''}>${V6 ? V6.flag(c.code) : ''} ${c.name} <small>${c.iso}</small></a></li>`)).join('');
   const base = cur ? prefix + 'index.html' : '';
   return `
-<div class="demo-bar"><b>DEMO</b> · Sitio regional TPC 2027 · Versión 6 · Elaborado por Daniel Aguilar · Equipo de Marketing TPC · diciembre 2026</div>
+<div class="loader" id="loader" aria-hidden="true"><div class="loader__in"><img src="${prefix}assets/img/logo-rojo.png" alt="" width="396" height="137"><span class="loader__bar"><i></i></span></div></div>
+<div class="demo-bar"><b>DEMO</b> · Sitio regional TPC 2027 · Versión 7 · Elaborado por Daniel Aguilar · Equipo de Marketing TPC · diciembre 2026</div>
 <header class="site-header" id="top">
   <div class="wrap nav">
-    <a class="nav__logo" href="${home}" aria-label="The People Company, inicio"><img src="${prefix}assets/img/logo-blanco.png" alt="The People Company" width="396" height="137"></a>
+    <a class="nav__logo" href="${home}" aria-label="The People Company, inicio"><img src="${prefix}assets/img/logo-rojo.png" alt="The People Company" width="396" height="137"></a>
     <ul class="nav__links" id="navLinks">
-      <li><a href="${kind === 'service' ? '../index.html' : ''}#servicios">Servicios</a></li>
+      ${kind === 'country' ? `<li><a href="#servicios">Servicios</a></li>
+      <li><a href="#compromisos">Compromisos</a></li>
+      <li><a href="#como">Cómo empezamos</a></li>
+      <li><a href="#oficina">Oficina</a></li>` : `<li><a href="${kind === 'service' ? '../index.html' : ''}#servicios">Servicios</a></li>
       <li><a href="${base}#region">Países</a></li>
       <li><a href="${base}#como">Cómo trabajamos</a></li>
-      <li><a href="${base}#nosotros">Nosotros</a></li>
+      <li><a href="${base}#nosotros">Nosotros</a></li>`}
       <li><a href="#contacto">Contacto</a></li>
     </ul>
     <div class="nav__right">
@@ -228,7 +234,7 @@ function footer(prefix) {
   <div class="wrap">
     <div class="footer__top">
       <div>
-        <img class="footer__logo" src="${prefix}assets/img/logo-blanco.png" alt="The People Company" width="396" height="137" loading="lazy">
+        <img class="footer__logo" src="${prefix}assets/img/logo-rojo.png" alt="The People Company" width="396" height="137" loading="lazy">
         <p>Gente trabajando para la gente, generando crecimiento sostenible.</p>
         <p style="margin-top:14px">contactanos@thepeoplecompany.net</p>
       </div>
@@ -249,6 +255,7 @@ function footer(prefix) {
 </footer>
 <a class="wa" href="${WA}" target="_blank" rel="noopener" aria-label="Escribir por WhatsApp">${ICON.wa}</a>
 <script src="${prefix}assets/js/site.js"></script>
+<script src="${prefix}assets/js/v7.js"></script>
 </body>
 </html>`;
 }
@@ -471,7 +478,7 @@ ${formSection(null)}
 }
 
 // ---------------- PAÍS ----------------
-V6 = require('./v6-countries.js')({ COUNTRIES, DOMAIN, ICON, head, header, formSection, footer });
+V6 = require('./v6-countries.js')({ COUNTRIES, DOMAIN, ICON, CLIENTS, WA, head, header, formSection, footer });
 fs.writeFileSync(path.join(ROOT, 'index.html'), home());
 let n = 0;
 for (const c of COUNTRIES) {

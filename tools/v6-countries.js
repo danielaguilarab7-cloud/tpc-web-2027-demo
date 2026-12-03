@@ -107,7 +107,7 @@ const SVC = [
 ];
 
 module.exports = function (ctx) {
-  const { COUNTRIES, DOMAIN, ICON, head, header, formSection, footer } = ctx;
+  const { COUNTRIES, DOMAIN, ICON, CLIENTS, WA, head, header, formSection, footer } = ctx;
   const img = (p, c, kind) => `${p}assets/img/paises/${c.code}-${kind}.webp`;
   const tel = ph => ph.replace(/[^+\d]/g, '');
 
@@ -148,7 +148,7 @@ module.exports = function (ctx) {
     const mapsQ = encodeURIComponent('The People Company ' + c.city.split(' y ')[0] + ' ' + c.name);
     return `
       <div class="gbp">
-        <div class="gbp__head"><img src="${p}assets/img/logo-blanco.png" alt="" width="54" height="54"><div><b>The People Company ${c.name}</b><span>Empresa de outsourcing · ${c.city}</span></div></div>
+        <div class="gbp__head"><img src="${p}assets/img/logo-rojo.png" alt="" width="54" height="54"><div><b>The People Company ${c.name}</b><span>Empresa de outsourcing · ${c.city}</span></div></div>
         <div class="gbp__row">${ICON.pin}<span>${c.city}, ${c.name}<br><small style="color:var(--grey)">Dirección exacta: PENDIENTE (tomar de la ficha de Google)</small></span></div>
         ${c.phones.map(([city, ph]) => `<div class="gbp__row">${ICON.phone}<span>${c.phones.length > 1 ? city + ': ' : ''}<a href="tel:${tel(ph)}">${ph}</a></span></div>`).join('')}
         <div class="gbp__row">${ICON.clock}<span>Lunes a viernes · horario PENDIENTE</span></div>
@@ -156,100 +156,169 @@ module.exports = function (ctx) {
       </div>`;
   };
 
+  // v7 · La página de país es una landing de venta: poco texto, una acción clara, prueba y compromiso.
+  const PITCH = {
+    planilla: 'Pagos puntuales y cuotas al día, sin multas.',
+    limpieza: 'Personal supervisado, con insumos y reemplazos.',
+    merchandising: 'Su producto ordenado y visible en tienda.',
+    outsourcing: 'Personal operativo sin cargar su planilla.',
+    facility: 'Sus instalaciones con un solo responsable.',
+    reclutamiento: 'La persona correcta, con garantía de reemplazo.',
+    sanitizacion: 'Desinfección con protocolo y constancia.',
+  };
+  const waFor = c => `${WA}?text=${encodeURIComponent('Hola, quiero una propuesta de TPC en ' + c.name + '.')}`;
+  const svcOpts = SVC.map(s => `<option>${s.name}</option>`).join('') + '<option>Varios servicios</option>';
+
   function countryPage(c) {
-    const p = '../', id = IDENT[c.code];
+    const p = '../', id = IDENT[c.code], city = c.city.split(' y ')[0];
     const others = COUNTRIES.filter(o => o.code !== c.code);
     const ld = {
       '@context': 'https://schema.org', '@type': 'EmploymentAgency', '@id': `${DOMAIN}/${c.code}/#local`,
       name: 'The People Company ' + c.name, url: `${DOMAIN}/${c.code}/`, telephone: c.phones[0][1],
       image: `${DOMAIN}/assets/img/paises/${c.code}-equipo.webp`, logo: `${DOMAIN}/assets/img/logo-rojo.png`,
       areaServed: { '@type': 'Country', name: c.name },
-      address: { '@type': 'PostalAddress', addressLocality: c.city.split(' y ')[0], addressCountry: c.iso },
+      address: { '@type': 'PostalAddress', addressLocality: city, addressCountry: c.iso },
       knowsAbout: SVC.map(s => s.name),
       parentOrganization: { '@id': DOMAIN + '/#org' },
     };
+    const laws = [c.ss].concat(c.extra.split(/,| e | y /).map(x => x.trim()).filter(Boolean));
     return loc(c, head({
       title: `Outsourcing y planilla en ${c.name} · The People Company`,
-      desc: `Outsourcing en ${c.name}: planilla, personal, limpieza y merchandising con oficina en ${c.city.split(' y ')[0]} y el ${c.ss} al día. Un contrato, 8 países.`,
+      desc: `Outsourcing en ${c.name}: planilla, personal, limpieza y merchandising con oficina en ${city} y el ${c.ss} al día. Propuesta en 1 día hábil.`,
       canonical: `${DOMAIN}/${c.code}/`, lang: 'es-' + c.iso, prefix: p, alternates: alternatesFor(''),
     }) + header(p, c.code, 'country') + `
 <main>
-${heroBlock(p, c,
-  `<a href="../index.html">Región</a><span>/</span><span>${c.name}</span>`,
-  `The People Company ${c.name} · ${c.tag}`,
-  `Outsourcing en ${c.name}. <span class="red">Con equipo local.</span>`,
-  `Planilla, personal operativo, limpieza y merchandising con oficina en ${c.city}. Nos encargamos del ${c.ss} y de la ley laboral ${c.de}.`,
-  `<a class="btn" href="#contacto">Solicitar propuesta en ${c.name} ${ICON.arrow}</a><a class="btn btn--ghost" href="tel:${tel(c.phones[0][1])}">Llamar ${c.phones[0][1]}</a>`)}
-
-<section class="band culture">
-  <div class="wrap culture__grid">
-    <div class="culture__collage reveal">
-      <figure class="culture__img" data-zoom>
-        <img src="${img(p, c, 'lugar')}" alt="${id.place}" width="1600" height="1067" loading="lazy">
-        <figcaption>${ICON.pin}${id.place}</figcaption>
-      </figure>
-      <figure class="culture__img culture__img--small" data-zoom>
-        <img src="${img(p, c, 'cultura')}" alt="${id.culture}" width="1600" height="1067" loading="lazy">
-        <figcaption>${id.culture}</figcaption>
-      </figure>
-    </div>
-    <div>
-      <p class="eyebrow">${id.hello}</p>
-      <h2>Conocemos ${c.name} <span class="red">porque somos de aquí.</span></h2>
-      <p class="lead">Nuestro equipo en ${c.city} vive la misma cultura, las mismas fechas y la misma ley que su gente. Eso se nota en cómo cuidamos a cada colaborador.</p>
-      <div class="culture__facts">${id.facts.map(([big, small, txt]) => `
-        <div class="reveal"><b>${big}</b><small>${small}</small><p>${txt}</p></div>`).join('')}
+<section class="chero chero--sell" style="--ribbon:${ribbon(c.code)}">
+  <div class="chero__bg" data-parallax><img src="${img(p, c, 'equipo')}" alt="Equipo de The People Company en ${c.name}" width="1600" height="1067" fetchpriority="high"></div>
+  <div class="wrap sell">
+    <div class="sell__copy">
+      <p class="chero__flag">${flag(c.code)}<span>TPC ${c.name} · ${c.tag}</span></p>
+      <h1>Su personal en ${c.name}, <span class="red">resuelto.</span></h1>
+      <p class="lead">Planilla, personal, limpieza y merchandising con equipo propio en ${city}.</p>
+      <ul class="sell__ticks">
+        <li>${ICON.check}${c.ss} y prestaciones al día</li>
+        <li>${ICON.check}Reemplazos sin que usted los busque</li>
+        <li>${ICON.check}Un asesor en ${city}</li>
+      </ul>
+      <div class="hero__actions">
+        <a class="btn btn--ghost" href="${waFor(c)}" target="_blank" rel="noopener">${ICON.wa} WhatsApp</a>
+        <a class="btn btn--ghost" href="tel:${tel(c.phones[0][1])}">${ICON.phone} ${c.phones[0][1]}</a>
       </div>
     </div>
+    <form class="qform" data-lead novalidate>
+      <b class="qform__title">Reciba su propuesta</b>
+      <span class="qform__sub">${ICON.clock} Respuesta en 1 día hábil</span>
+      <label>Nombre<input name="nombre" autocomplete="name" required></label>
+      <label>Empresa<input name="empresa" autocomplete="organization" required></label>
+      <label>Teléfono o correo<input name="contacto" autocomplete="email" required></label>
+      <label>¿Qué necesita?<select name="servicio">${svcOpts}</select></label>
+      <button class="btn" type="submit">Quiero mi propuesta ${ICON.arrow}</button>
+      <p class="qform__ok" role="status" hidden><b>¡Listo!</b> Demo: no se envían datos. En el sitio real le llama un asesor de ${c.name}.</p>
+    </form>
   </div>
+  <div class="chero__ribbon" aria-hidden="true"></div>
 </section>
 
-<section class="band band--mist">
-  <div class="wrap">
-    <p class="eyebrow">Lo que resolvemos en ${c.name}</p>
-    <h2>Su gente al día <span class="red">con la ley ${c.de}.</span></h2>
-    <div class="local-facts">
-      <div class="reveal"><small>Seguridad social</small><b>${c.ss}</b><p>${c.ssLong}. Cálculo, pago y reporte de cuotas, más ${c.extra}.</p></div>
-      <div class="reveal"><small>Prestaciones</small><b>Al día</b><p>${c.perks}</p></div>
-      <div class="reveal"><small>Oficina</small><b>${c.tag}</b><p>${c.city}. Un asesor de ${c.name} atiende su cuenta.</p></div>
-    </div>
-    <p class="demo-note">Demo: validar este bloque con el área legal de ${c.name} y los datos culturales con el equipo local antes de publicar.</p>
+<section class="kpis">
+  <div class="wrap kpis__nums">
+    <div><b data-count="25" data-prefix="+">+25</b><span>años</span></div>
+    <div><b data-count="500" data-prefix="+">+500</b><span>clientes</span></div>
+    <div><b>8</b><span>países</span></div>
+    <div><b>1</b><span>contrato</span></div>
+  </div>
+  <div class="logos" aria-label="Empresas que han confiado en TPC">
+    <div class="logos__track">${CLIENTS.concat(CLIENTS).map((n, i) => `<span${i >= CLIENTS.length ? ' aria-hidden="true"' : ''}>${n}</span>`).join('')}</div>
   </div>
 </section>
 
 <section class="band" id="servicios">
   <div class="wrap">
-    <p class="eyebrow">Servicios en ${c.name}</p>
-    <h2>Siete servicios. <span class="red">Un solo contrato.</span></h2>
-    ${svcGrid(p, c)}
+    <div class="sec-head">
+      <h2>¿Qué necesita <span class="red">resolver?</span></h2>
+      <p>Elija uno. Sume los demás al mismo contrato.</p>
+    </div>
+    <div class="intent">${SVC.map((s, i) => `
+      <a class="intent__card${s.img ? ' intent__card--img' : ''} reveal" href="${s.id}/index.html">
+        ${s.img ? `<img src="${p}assets/img/${s.img}.webp" alt="" width="800" height="600" loading="lazy">` : `<span class="intent__icon">${ICON[s.icon]}</span>`}
+        <span class="intent__txt"><b>${s.short}</b><small>${PITCH[s.id]}</small></span>
+        <span class="intent__go">${ICON.arrow}</span>
+      </a>`).join('')}
+      <a class="intent__card intent__card--cta reveal" href="#contacto">
+        <span class="intent__icon">${ICON.layers}</span>
+        <span class="intent__txt"><b>Varios a la vez</b><small>Una propuesta, un contrato, una factura.</small></span>
+        <span class="intent__go">${ICON.arrow}</span>
+      </a>
+    </div>
   </div>
 </section>
 
-<section class="band band--ink">
-  <div class="wrap office">
-    <div>
-      <p class="eyebrow">Visítenos</p>
-      <h2>Oficina propia <span class="red">en ${c.city}.</span></h2>
-      <p class="lead">Esta ficha es la misma que verá en Google. Cada país tiene la suya, con su dirección, teléfono y reseñas.</p>
+<section class="band band--ink vs">
+  <div class="wrap">
+    <h2 class="vs__title">Menos trámites. <span class="red">Más operación.</span></h2>
+    <div class="vs__grid">
+      <div class="vs__col vs__col--no"><small>Sin TPC</small>
+        <p>Multas por cuotas del ${c.ss} fuera de fecha</p><p>Buscar reemplazos cuando alguien falta</p><p>Un proveedor por cada servicio</p><p>Reportes que no cuadran</p></div>
+      <div class="vs__col vs__col--yes"><small>Con TPC ${c.name}</small>
+        <p>${ICON.check}${c.ss} y prestaciones pagados a tiempo</p><p>${ICON.check}Reemplazo por nuestra cuenta</p><p>${ICON.check}Un contrato, una factura</p><p>${ICON.check}Un reporte mensual claro</p></div>
     </div>
-    ${officeCard(p, c)}
   </div>
 </section>
 
-<section class="band">
-  <div class="wrap region region--light">
+<section class="band" id="compromisos">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Lo que <span class="red">firmamos.</span></h2>
+      <p>Compromisos medibles, no promesas.</p>
+    </div>
+    <div class="promise">
+      <div class="reveal"><b>1 día</b><span>hábil para su propuesta</span></div>
+      <div class="reveal"><b>24 h</b><span>para cubrir una ausencia</span></div>
+      <div class="reveal"><b>100 %</b><span>de cuotas ${c.ss} a tiempo</span></div>
+      <div class="reveal"><b>1</b><span>asesor fijo en ${city}</span></div>
+    </div>
+    <div class="law reveal">
+      <span class="law__lbl">La ley ${c.de}, resuelta</span>
+      <span class="law__chips">${laws.map(l => `<em>${l}</em>`).join('')}</span>
+      <p>${c.perks}</p>
+    </div>
+    <p class="demo-note">Demo: confirmar los compromisos con Operaciones y el bloque legal con Legal ${c.de}.</p>
+  </div>
+</section>
+
+<section class="band band--mist" id="como">
+  <div class="wrap">
+    <div class="sec-head"><h2>Empezar es <span class="red">simple.</span></h2></div>
+    <ol class="steps3">
+      <li class="reveal"><i>1</i><b>Nos cuenta qué necesita</b><span>Formulario, llamada o WhatsApp.</span></li>
+      <li class="reveal"><i>2</i><b>Recibe su propuesta</b><span>En 1 día hábil, con precio claro.</span></li>
+      <li class="reveal"><i>3</i><b>Arrancamos</b><span>Con equipo de ${c.name} desde el día uno.</span></li>
+    </ol>
+  </div>
+</section>
+
+<section class="band" id="oficina">
+  <div class="wrap local">
+    <figure class="local__img reveal" data-zoom>
+      <img src="${img(p, c, 'lugar')}" alt="${id.place}" width="1600" height="1067" loading="lazy">
+      <figcaption>${ICON.pin}${id.place}</figcaption>
+    </figure>
     <div>
-      <p class="eyebrow">¿Opera en más países?</p>
-      <h2>${c.name} <span class="red">+ 7 países</span> en un solo contrato.</h2>
-      <p class="lead">Si su empresa también tiene colaboradores fuera de ${c.name}, centralice todo en un solo proveedor, un solo canal y un reporte consolidado.</p>
-      <div class="hero__actions"><a class="btn" href="../index.html#simulador">Ver el modelo regional ${ICON.arrow}</a></div>
+      <p class="eyebrow">${id.hello}</p>
+      <h2>Equipo de aquí, <span class="red">oficina en ${city}.</span></h2>
+      <p class="local__facts">${id.facts.map(([b, sm]) => `<span><b>${b}</b> ${sm}</span>`).join('')}</p>
+      ${officeCard(p, c)}
     </div>
-    <div class="region__list">${others.map(o => `
-        <a class="ccard ccard--light" href="../${o.code}/index.html"><div class="ccard__top"><b>${flag(o.code)} ${o.name}</b><small>${o.ss}</small></div><span>${o.city}</span></a>`).join('')}
-    </div>
+  </div>
+</section>
+
+<section class="xsell">
+  <div class="wrap xsell__in">
+    <p><b>¿También opera fuera de ${c.name}?</b> Súmelo al mismo contrato.</p>
+    <div class="xsell__flags">${others.map(o => `<a href="../${o.code}/index.html" title="${o.name}">${flag(o.code)}<span>${o.name}</span></a>`).join('')}</div>
   </div>
 </section>
 ${formSection(c.code)}
+<div class="mbar"><a class="btn" href="#contacto">Cotizar</a><a class="btn btn--wa" href="${waFor(c)}" target="_blank" rel="noopener">${ICON.wa} WhatsApp</a></div>
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
 </main>` + footer(p));
   }
