@@ -176,3 +176,8 @@ body::before { background: var(--paper); }
 .logos::before { left: 0; background: linear-gradient(90deg, #fff, rgba(255,255,255,0)); }
 .logos::after { right: 0; background: linear-gradient(-90deg, #fff, rgba(255,255,255,0)); }
 .logos__track { will-change: transform; }
+
+/* Tarjeta "Varios a la vez": completa la última fila según cuántos servicios tenga el país */
+.intent__card--cta { grid-column: span var(--span, 1); }
+@media (max-width: 1000px) { .intent__card--cta { grid-column: span var(--span2, 1); } }
+@media (max-width: 520px) { .intent__card--cta { grid-column: auto; } }

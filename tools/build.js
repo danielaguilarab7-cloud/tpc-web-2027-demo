@@ -77,6 +77,8 @@ const ICON = {
   clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
   check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg>',
   wa: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.2.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.8-1.2.2-.6.2-1.1.1-1.2l-.5-.2z"/></svg>',
+  bug: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 7a3 3 0 0 1 6 0"/><rect x="7" y="7" width="10" height="13" rx="5"/><path d="M12 11v9M3 13h4M17 13h4M4 8l3 2M20 8l-3 2M4 19l3-2M20 19l-3-2"/></svg>',
+  wind: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h11a3 3 0 1 0-3-3M3 12h16a3 3 0 1 1-3 3M3 16h8"/></svg>',
   menu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
 };
 
@@ -191,7 +193,7 @@ function servicesSection(prefix, countryName) {
 }
 
 function formSection(preselect, svcName) {
-  const opts = ['Administración de planilla y payroll', 'Conserjería y limpieza', 'Merchandising y promotoría', 'Outsourcing / BPO', 'Facility management', 'Reclutamiento y selección', 'Sanitización y desinfección', 'Varios servicios'];
+  const opts = ['Administración de planilla y payroll', 'Conserjería y limpieza', 'Merchandising y promotoría', 'Outsourcing / BPO', 'Facility management', 'Reclutamiento y selección', 'Sanitización y desinfección'].concat(preselect === 'gt' ? ['Control de plagas', 'Odorcontrol y control de olores'] : [], ['Varios servicios']);
   return `
 <!-- 10 · Cierre: una sola acción + qué pasa después -->
 <section class="band band--ink" id="contacto">
@@ -484,12 +486,12 @@ let n = 0;
 for (const c of COUNTRIES) {
   fs.mkdirSync(path.join(ROOT, c.code), { recursive: true });
   fs.writeFileSync(path.join(ROOT, c.code, 'index.html'), V6.countryPage(c));
-  for (const s of V6.SVC) {
+  for (const s of V6.SVC.filter(s => V6.offers(c, s))) {
     fs.mkdirSync(path.join(ROOT, c.code, s.id), { recursive: true });
     fs.writeFileSync(path.join(ROOT, c.code, s.id, 'index.html'), V6.servicePage(c, s)); n++;
   }
 }
-const urls = [DOMAIN + '/'].concat(COUNTRIES.flatMap(c => [`${DOMAIN}/${c.code}/`].concat(V6.SVC.map(sv => `${DOMAIN}/${c.code}/${sv.id}/`))));
+const urls = [DOMAIN + '/'].concat(COUNTRIES.flatMap(c => [`${DOMAIN}/${c.code}/`].concat(V6.SVC.filter(sv => V6.offers(c, sv)).map(sv => `${DOMAIN}/${c.code}/${sv.id}/`))));
 fs.writeFileSync(path.join(ROOT, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls.map(u => `  <url><loc>${u}</loc></url>`).join('\n') + '\n</urlset>\n');
 fs.writeFileSync(path.join(ROOT, 'robots.txt'), '# DEMO: al publicar de verdad, quitar el noindex de las paginas.\nUser-agent: *\nAllow: /\nSitemap: ' + DOMAIN + '/sitemap.xml\n');
 console.log('OK: index + ' + COUNTRIES.length + ' países + ' + n + ' páginas de servicio');

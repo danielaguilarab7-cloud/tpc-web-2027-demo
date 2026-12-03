@@ -104,14 +104,31 @@ const SVC = [
     faq: c => [['¿Interrumpe mi operación?', 'Programamos el servicio fuera de su horario o por áreas.'],
       ['¿Qué productos usan?', 'Productos certificados, con fichas técnicas disponibles para su equipo.'],
       ['¿Entregan constancia?', 'Sí, después de cada servicio.']] },
+  { id: 'control-plagas', name: 'Control de plagas', short: 'Control de plagas', icon: 'bug', only: ['gt'],
+    h1: c => `Control de plagas en ${c.name}. <span class="red">Con plan y constancia.</span>`,
+    intro: c => `Programas de control de plagas para oficinas, plantas, bodegas y comercios en ${c.name}, con productos registrados, técnicos capacitados y reporte de cada visita.`,
+    inc: c => ['Inspección inicial y plan de control por áreas', 'Técnicos capacitados y con equipo de protección', 'Productos registrados con fichas técnicas', 'Reporte y constancia de cada visita', 'Frecuencia ajustada a su operación y auditorías'],
+    faq: c => [['¿Sirve para auditorías de calidad?', 'Sí. Entregamos constancias, reportes y fichas técnicas para sus auditorías.'],
+      ['¿Interrumpe mi operación?', 'Programamos las visitas fuera de su horario o por áreas.'],
+      ['¿Es un servicio único o continuo?', 'Las dos opciones. Lo recomendable es un programa con visitas periódicas.']] },
+  { id: 'control-olores', name: 'Odorcontrol y control de olores', short: 'Odorcontrol', icon: 'wind', only: ['gt'],
+    h1: c => `Control de olores en ${c.name}. <span class="red">Ambientes que se sienten limpios.</span>`,
+    intro: c => `Equipos aromatizantes y tratamiento de olores para baños, recepciones y áreas comunes en ${c.name}, con instalación, recarga y mantenimiento incluidos.`,
+    inc: c => ['Diagnóstico de las áreas a tratar', 'Instalación de equipos aromatizantes', 'Recarga y mantenimiento programado', 'Fragancias a elegir según el espacio', 'Reporte de cada visita'],
+    faq: c => [['¿Los equipos se compran o se rentan?', 'Lo definimos en la propuesta según el número de áreas.'],
+      ['¿Cada cuánto se recargan?', 'Según el uso de cada área. Programamos las visitas para que nunca se queden vacíos.'],
+      ['¿Se combina con limpieza?', 'Sí. Puede sumarlo al mismo contrato de limpieza.']] },
 ];
+
+const svcFor = c => SVC.filter(s => !s.only || s.only.includes(c.code));
+const offers = (c, s) => !s.only || s.only.includes(c.code);
 
 module.exports = function (ctx) {
   const { COUNTRIES, DOMAIN, ICON, CLIENTS, WA, head, header, formSection, footer } = ctx;
   const img = (p, c, kind) => `${p}assets/img/paises/${c.code}-${kind}.webp`;
   const tel = ph => ph.replace(/[^+\d]/g, '');
 
-  const alternatesFor = sub => COUNTRIES.map(c => `<link rel="alternate" hreflang="es-${c.iso}" href="${DOMAIN}/${c.code}/${sub}">`)
+  const alternatesFor = (sub, s) => COUNTRIES.filter(c => !s || offers(c, s)).map(c => `<link rel="alternate" hreflang="es-${c.iso}" href="${DOMAIN}/${c.code}/${sub}">`)
     .concat(sub ? [] : [`<link rel="alternate" hreflang="x-default" href="${DOMAIN}/">`]).join('\n');
   // Colombia y R. Dominicana buscan "nómina", no "planilla": se cambia solo en texto visible, metas y alt.
   const NOMINA = { co: 1, do: 1 };
@@ -137,7 +154,7 @@ module.exports = function (ctx) {
 </section>`;
 
   const svcGrid = (p, c, except) => `
-    <div class="csvc">${SVC.filter(s => s.id !== except).map(s => `
+    <div class="csvc">${svcFor(c).filter(s => s.id !== except).map(s => `
       <a class="csvc__card reveal" href="${p}${c.code}/${s.id}/index.html">
         ${s.img ? `<span class="csvc__img" data-zoom><img src="${p}assets/img/${s.img}.webp" alt="" width="800" height="600" loading="lazy"></span>` : `<span class="csvc__icon">${ICON[s.icon]}</span>`}
         <b>${s.name}</b><span class="go">Ver en ${c.name} ${ICON.arrow}</span>
@@ -167,7 +184,7 @@ module.exports = function (ctx) {
     sanitizacion: 'Desinfección con protocolo y constancia.',
   };
   const waFor = c => `${WA}?text=${encodeURIComponent('Hola, quiero una propuesta de TPC en ' + c.name + '.')}`;
-  const svcOpts = SVC.map(s => `<option>${s.name}</option>`).join('') + '<option>Varios servicios</option>';
+  const svcOpts = c => svcFor(c).map(s => `<option>${s.name}</option>`).join('') + '<option>Varios servicios</option>';
 
   function countryPage(c) {
     const p = '../', id = IDENT[c.code], city = c.city.split(' y ')[0];
@@ -178,7 +195,7 @@ module.exports = function (ctx) {
       image: `${DOMAIN}/assets/img/paises/${c.code}-equipo.webp`, logo: `${DOMAIN}/assets/img/logo-rojo.png`,
       areaServed: { '@type': 'Country', name: c.name },
       address: { '@type': 'PostalAddress', addressLocality: city, addressCountry: c.iso },
-      knowsAbout: SVC.map(s => s.name),
+      knowsAbout: svcFor(c).map(s => s.name),
       parentOrganization: { '@id': DOMAIN + '/#org' },
     };
     const laws = [c.ss].concat(c.extra.split(/,| e | y /).map(x => x.trim()).filter(Boolean));
@@ -211,7 +228,7 @@ module.exports = function (ctx) {
       <label>Nombre<input name="nombre" autocomplete="name" required></label>
       <label>Empresa<input name="empresa" autocomplete="organization" required></label>
       <label>Teléfono o correo<input name="contacto" autocomplete="email" required></label>
-      <label>¿Qué necesita?<select name="servicio">${svcOpts}</select></label>
+      <label>¿Qué necesita?<select name="servicio">${svcOpts(c)}</select></label>
       <button class="btn" type="submit">Quiero mi propuesta ${ICON.arrow}</button>
       <p class="qform__ok" role="status" hidden><b>¡Listo!</b> Demo: no se envían datos. En el sitio real le llama un asesor de ${c.name}.</p>
     </form>
@@ -237,13 +254,13 @@ module.exports = function (ctx) {
       <h2>¿Qué necesita <span class="red">resolver?</span></h2>
       <p>Elija uno. Sume los demás al mismo contrato.</p>
     </div>
-    <div class="intent">${SVC.map((s, i) => `
+    <div class="intent">${svcFor(c).map((s, i) => `
       <a class="intent__card${s.img ? ' intent__card--img' : ''} reveal" href="${s.id}/index.html">
         ${s.img ? `<img src="${p}assets/img/${s.img}.webp" alt="" width="800" height="600" loading="lazy">` : `<span class="intent__icon">${ICON[s.icon]}</span>`}
         <span class="intent__txt"><b>${s.short}</b><small>${PITCH[s.id]}</small></span>
         <span class="intent__go">${ICON.arrow}</span>
       </a>`).join('')}
-      <a class="intent__card intent__card--cta reveal" href="#contacto">
+      <a class="intent__card intent__card--cta reveal" href="#contacto" style="--span:${(n => n % 4 ? 4 - n % 4 + 1 : 1)(svcFor(c).length + 1)};--span2:${svcFor(c).length % 2 ? 1 : 2}">
         <span class="intent__icon">${ICON.layers}</span>
         <span class="intent__txt"><b>Varios a la vez</b><small>Una propuesta, un contrato, una factura.</small></span>
         <span class="intent__go">${ICON.arrow}</span>
@@ -335,7 +352,7 @@ ${formSection(c.code)}
     return loc(c, head({
       title: `${s.name} en ${c.name} · The People Company`,
       desc: s.intro(c),
-      canonical: `${DOMAIN}/${c.code}/${s.id}/`, lang: 'es-' + c.iso, prefix: p, alternates: alternatesFor(s.id + '/'),
+      canonical: `${DOMAIN}/${c.code}/${s.id}/`, lang: 'es-' + c.iso, prefix: p, alternates: alternatesFor(s.id + '/', s),
     }) + header(p, c.code, 'service') + `
 <main>
 ${heroBlock(p, c,
@@ -384,7 +401,7 @@ ${heroBlock(p, c,
     <p class="eyebrow">Más servicios en ${c.name}</p>
     <h2>Súmelos <span class="red">al mismo contrato.</span></h2>
     ${svcGrid(p, c, s.id)}
-    <p class="sother">${s.short} en otros países: ${COUNTRIES.filter(o => o.code !== c.code).map(o => `<a href="../../${o.code}/${s.id}/index.html">${flag(o.code)} ${o.name}</a>`).join('')}</p>
+    ${COUNTRIES.some(o => o.code !== c.code && offers(o, s)) ? `<p class="sother">${s.short} en otros países: ${COUNTRIES.filter(o => o.code !== c.code && offers(o, s)).map(o => `<a href="../../${o.code}/${s.id}/index.html">${flag(o.code)} ${o.name}</a>`).join('')}</p>` : ''}
   </div>
 </section>
 ${formSection(c.code, s.name)}
@@ -393,5 +410,5 @@ ${formSection(c.code, s.name)}
 </main>` + footer(p));
   }
 
-  return { countryPage, servicePage, flag, SVC };
+  return { countryPage, servicePage, flag, SVC, offers };
 };
