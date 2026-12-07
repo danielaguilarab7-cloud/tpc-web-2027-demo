@@ -219,7 +219,7 @@ input:focus, textarea:focus, select:focus { outline: none; border-color: var(--a
       { id: 'co_ellos', l: '¿Qué hacen mejor ellos?', t: 'a' },
       { id: 'co_nosotros', l: '¿Por qué nos eligen los clientes a nosotros?', t: 'a' } ] },
     { t: 'Fotos y material', d: 'Las fotos de la demo son hechas con IA. Las reales funcionan mejor.', f: [
-      { id: 'ft_equipo', l: 'Enlace a fotos reales del equipo y la oficina', t: 'u', h: 'Carpeta de Drive o similar. Fotos horizontales, con buena luz.' },
+      { id: 'ft_equipo', l: 'Enlace de la carpeta con las fotos', t: 'u', h: 'Pegue aquí el enlace. Las indicaciones están en el correo.' },
       { id: 'ft_permiso', l: '¿Las personas de las fotos aceptan salir en la web?', t: 's', o: ['Sí', 'Hay que pedirlo', 'No'] },
       { id: 'ft_otros', l: 'Otro material útil', t: 'a', h: 'Videos, presentaciones comerciales, casos, notas de prensa.' },
       { id: 'ft_comentarios', l: 'Comentarios finales', t: 'a' } ] },
@@ -230,7 +230,9 @@ input:focus, textarea:focus, select:focus { outline: none; border-color: var(--a
   var esc = function (s) { return String(s).replace(/[&<>"']/g, function (ch) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]; }); };
   Object.keys(C).forEach(function (k) { var o = document.createElement('option'); o.value = k; o.textContent = C[k].name; sel.appendChild(o); });
 
-  var db = null, uid = null, canWrite = true, current = '', unsub = null, dirty = false;
+  // Las respuestas se guardan en el Google Sheet de Marketing mediante un Apps Script publicado como aplicación web.
+  var ENDPOINT = '__ENDPOINT__';
+  var canWrite = true, current = '', dirty = false, loadSeq = 0;
   var draftKey = function (k) { return 'tpcLev_' + k; };
 
   function render(code, saved) {
@@ -241,7 +243,7 @@ input:focus, textarea:focus, select:focus { outline: none; border-color: var(--a
         s.f.map(function (f) { return field(f, c, v, ok); }).join('') + '</div></section>';
     }).join('');
     form.hidden = false; $('pickNote').hidden = true;
-    $('save').disabled = !canWrite; $('copy').disabled = false;
+    $('save').disabled = false; $('copy').disabled = false;
     form.querySelectorAll('[data-svcx]').forEach(function (box) {
       var names = Array.prototype.map.call(box.querySelectorAll('[data-p=name]'), function (i) { return i.value; });
       box.parentNode.querySelectorAll('.sug').forEach(function (b) { if (names.indexOf(b.dataset.add) > -1) b.remove(); });
@@ -334,46 +336,68 @@ input:focus, textarea:focus, select:focus { outline: none; border-color: var(--a
     if (okb) { var f = e.target.closest('.f'); f.classList.toggle('is-ok', e.target.checked); f.classList.toggle('is-pre', !e.target.checked); }
     progress();
     try { localStorage.setItem(draftKey(current), JSON.stringify(collect())); } catch (err) {}
-    if (canWrite && db) setMsg('Hay cambios sin guardar.', '');
+    if (canWrite) setMsg('Hay cambios sin guardar.', '');
   });
 
   function setMsg(t, kind) { msg.textContent = t; msg.className = 'msg' + (kind ? ' ' + kind : ''); }
 
   function loadCountry(code) {
     current = code; dirty = false;
-    if (unsub) { unsub(); unsub = null; }
+    var seq = ++loadSeq;
     if (!code) { form.hidden = true; $('pickNote').hidden = false; return; }
     var draft = null;
     try { draft = JSON.parse(localStorage.getItem(draftKey(code)) || 'null'); } catch (e) {}
-    if (!db) { render(code, draft); setMsg(canWrite ? '' : 'Sus respuestas no se pueden guardar desde aquí. Use "Copiar respuestas" y envíelas a Marketing.', canWrite ? '' : 'err'); return; }
     render(code, draft);
-    var first = true, timer = setTimeout(function () { setMsg('No se pudo cargar lo guardado. Puede seguir llenando.', 'err'); }, 10000);
-    unsub = db.doc('paises/' + code).onSnapshot(function (snap) {
-      if (!snap.metadata.fromCache) clearTimeout(timer);
-      if (snap.metadata.hasPendingWrites) return;
-      if (first && snap.exists && !dirty) {
-        render(code, snap.data());
-        var d = snap.data();
+    if (draft) setMsg('Tiene cambios en este equipo que aún no ha guardado. Presione "Guardar respuestas".', '');
+    else setMsg('Buscando respuestas guardadas…', '');
+    var timer = setTimeout(function () { if (seq === loadSeq && !draft) setMsg('No se pudo cargar lo guardado. Puede seguir llenando.', 'err'); }, 15000);
+    fetch(ENDPOINT + '?code=' + encodeURIComponent(code)).then(function (r) { return r.json(); }).then(function (j) {
+      clearTimeout(timer);
+      if (seq !== loadSeq) return;
+      var d = j && j.data;
+      if (d && !draft && !dirty) {
+        render(code, d);
         setMsg(d.updatedAt ? 'Última versión guardada: ' + new Date(d.updatedAt).toLocaleString('es') : '', '');
-      }
-      if (!snap.metadata.fromCache) first = false;
-    }, function () { clearTimeout(timer); });
+      } else if (!draft) setMsg('', '');
+    }).catch(function () { clearTimeout(timer); if (seq === loadSeq && !draft) setMsg('No se pudo cargar lo guardado. Puede seguir llenando.', 'err'); });
   }
+
+  // Filas para el Sheet: Sección | Pregunta | respuesta (mismo orden que tools/levantamiento-sheet.js)
+  function sheetRows(d) {
+    var clean = function (x) { return String(x == null ? '' : x).replace(/[\t\r\n]+/g, ' / ').trim(); };
+    var rows = [];
+    S.forEach(function (s, i) {
+      var sec = (i + 1) + '. ' + s.t;
+      s.f.forEach(function (f) {
+        var x = d.values[f.id];
+        if (f.t === 'svc') SVC.forEach(function (n, j) { var r = (x || {})[j] || {}; rows.push([sec, 'Servicio: ' + n, clean([r.st, r.det].filter(Boolean).join(' · '))]); });
+        else if (f.t === 'svcx') rows.push([sec, f.l, clean((x || []).map(function (r) { return [r.name, r.st, r.det].filter(Boolean).join(' · '); }).join(' / '))]);
+        else {
+          var out = Array.isArray(x) ? x.join(', ') : x;
+          if (f.pre && out) out += d.ok[f.id] ? ' ✓' : ' (sin confirmar)';
+          rows.push([sec, f.l, clean(out)]);
+        }
+      });
+    });
+    return rows;
+  }
+
   sel.addEventListener('change', function () { loadCountry(sel.value); window.scrollTo(0, 0); });
 
   $('save').addEventListener('click', async function () {
-    if (!db || !current) return;
+    if (!current) return;
     var b = this; b.disabled = true; setMsg('Guardando…', '');
     var d = collect();
     try {
-      await db.doc('paises/' + current).set({ pais: C[current].name, values: d.values, ok: d.ok, updatedAt: new Date().toISOString(), updatedBy: uid || null });
-      dirty = false; setMsg('Guardado. Puede seguir después desde cualquier equipo.', 'ok');
-      try { localStorage.removeItem(draftKey(current)); } catch (e) {}
-    } catch (e) {
-      if (e && e.code === 'invalid_argument') { canWrite = false; setMsg('Su acceso no permite guardar. Use "Copiar respuestas" y envíelas a Marketing.', 'err'); }
-      else setMsg('No se pudo guardar. Intente otra vez en un momento.', 'err');
+      var r = await fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ code: current, values: d.values, ok: d.ok, rows: sheetRows(d) }) });
+      var j = await r.json();
+      if (!j || !j.ok) throw new Error((j && j.error) || 'error');
+      dirty = false; setMsg('Guardado. Marketing ya recibió sus respuestas. Puede seguir después desde cualquier equipo.', 'ok');
+      try { localStorage.removeItem(draftKey(current)); } catch (err) {}
+    } catch (err) {
+      setMsg('No se pudo guardar. Revise su internet e intente otra vez. Si sigue fallando, use "Copiar respuestas" y envíelas a Marketing.', 'err');
     }
-    b.disabled = !canWrite;
+    b.disabled = false;
   });
 
   $('copy').addEventListener('click', function () {
@@ -402,20 +426,6 @@ input:focus, textarea:focus, select:focus { outline: none; border-color: var(--a
     }
   });
 
-  // Conexión con el almacén de respuestas (si este visor lo permite)
-  (async function () {
-    try {
-      var api = window.claude && window.claude.use ? window.claude : null;
-      if (api) {
-        db = await api.use('db');
-        var user = await api.use('user');
-        if (user) { uid = await user.id(); var cw = await user.can('data.write'); if (cw === false) canWrite = false; }
-      }
-    } catch (e) { db = null; }
-    if (!db) canWrite = false;
-    stateEl.textContent = db && canWrite ? 'Las respuestas se guardan en línea' : 'Modo sin guardado: use Copiar';
-    if (current) loadCountry(current);
-  })();
-  setTimeout(function () { if (stateEl.textContent === 'Cargando…') stateEl.textContent = 'Modo sin guardado: use Copiar'; }, 11000);
+  stateEl.textContent = 'Las respuestas se guardan en línea';
 })();
 </script>

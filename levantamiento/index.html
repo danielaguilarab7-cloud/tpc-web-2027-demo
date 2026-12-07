@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Levantamiento por País TPC</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: encabezado fijo con país y avance; columna única de secciones numeradas (el orden es el del llenado). */
+:root {
+  --bg: #FAFAFA; --card: #FFFFFF; --fg: #0F0F0F; --muted: #5E5656; --line: #E6E1E1; --soft: #F3EFEF;
+  --accent: #E83849; --accent-ink: #C92A3A; --ok: #1F7A45; --ok-bg: #E7F5EC; --warn-bg: #FFF1F2;
+  --display: "Montserrat", "Gotham", "Helvetica Neue", Arial, sans-serif;
+  --body: "Inter", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121010; --card: #1B1818; --fg: #F4F0F0; --muted: #B3AAAA; --line: #2E2828; --soft: #241F1F;
+  --accent: #F0505F; --accent-ink: #FF7A86; --ok: #6FD49A; --ok-bg: #16291E; --warn-bg: #2A1719; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #121010; --card: #1B1818; --fg: #F4F0F0; --muted: #B3AAAA; --line: #2E2828; --soft: #241F1F;
+  --accent: #F0505F; --accent-ink: #FF7A86; --ok: #6FD49A; --ok-bg: #16291E; --warn-bg: #2A1719; color-scheme: dark }
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font: 15px/1.55 var(--body); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--card); }
+.wrap { max-width: 860px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1, h2, .num { font-family: var(--display); text-transform: uppercase; letter-spacing: -.03em; line-height: .95; text-wrap: balance; }
+
+.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--card); border-bottom: 1px solid var(--line); }
+.top .wrap { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; padding-block: 10px; }
+.brand { font: 800 .8rem var(--display); letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+.top select { font: 600 .9rem var(--body); min-height: 38px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); padding: 0 10px; }
+.bar { flex: 1 1 160px; min-width: 0; display: grid; gap: 3px; }
+.bar small { font-size: .75rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.bar span { height: 6px; border-radius: 6px; background: var(--soft); overflow: hidden; }
+.bar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .3s; }
+.state { font-size: .78rem; color: var(--muted); }
+
+.intro { padding-block: 36px 10px; display: grid; gap: 14px; }
+.intro h1 { font-size: clamp(2rem, 6vw, 3.2rem); margin: 0; }
+.intro h1 b { color: var(--accent); }
+.intro p { margin: 0; max-width: 62ch; color: var(--muted); }
+.byline { font-size: .8rem; color: var(--muted); }
+.legend { display: flex; flex-wrap: wrap; gap: 8px; font-size: .8rem; }
+.legend span { padding: 4px 10px; border-radius: 999px; background: var(--soft); }
+.legend .pre { background: var(--warn-bg); color: var(--accent-ink); }
+.pick { padding: 18px; border-radius: 16px; border: 2px dashed var(--accent); background: var(--warn-bg); font-weight: 600; }
+
+section.sec { margin-block: 22px; background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 22px clamp(16px, 3vw, 28px); }
+.sec__head { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; align-items: center; margin-bottom: 16px; }
+.num { grid-row: span 2; width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: var(--accent); color: #fff; font-size: 1.05rem; }
+.sec h2 { font-size: 1.25rem; margin: 0; }
+.sec__head p { margin: 0; font-size: .86rem; color: var(--muted); }
+.why { font-size: .8rem; color: var(--muted); margin: -6px 0 14px; padding-left: 10px; border-left: 3px solid var(--line); }
+
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; }
+.f { display: grid; gap: 5px; min-width: 0; }
+.f.full { grid-column: 1 / -1; }
+.f > label, .f > .lbl { font-weight: 600; font-size: .88rem; }
+.f .hint { font-size: .78rem; color: var(--muted); }
+input[type=text], input[type=url], input[type=email], input[type=tel], textarea, select.in {
+  width: 100%; font: 500 .93rem var(--body); color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; min-height: 42px; }
+textarea { min-height: 84px; resize: vertical; }
+input:focus, textarea:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.f.is-pre input, .f.is-pre textarea { background: var(--warn-bg); }
+.f.is-ok input, .f.is-ok textarea { background: var(--ok-bg); }
+.okbox { display: inline-flex; gap: 6px; align-items: center; font-size: .78rem; color: var(--muted); cursor: pointer; width: fit-content; }
+.f.is-ok .okbox { color: var(--ok); font-weight: 600; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg); font-size: .86rem; cursor: pointer; }
+.chip:has(input:checked) { border-color: var(--accent); background: var(--warn-bg); color: var(--accent-ink); font-weight: 600; }
+.chip input { accent-color: var(--accent); }
+
+.svc { display: grid; gap: 10px; }
+.svc__row { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1.4fr); gap: 10px; align-items: center; padding: 10px 12px; border-radius: 12px; background: var(--soft); }
+.svc__row b { font-size: .9rem; }
+.svc__row select, .svc__row input { min-height: 38px; padding: 6px 10px; font-size: .85rem; }
+.svcx__row { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1.4fr) auto; }
+.svcx__del { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line); background: var(--card); color: var(--muted); font-size: 1.1rem; cursor: pointer; }
+.svcx__del:hover { color: var(--accent-ink); border-color: var(--accent); }
+.svcx__tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 4px; }
+.svcx__add { min-height: 38px; font-size: .74rem; }
+.sug { padding: 6px 12px; border-radius: 999px; border: 1px dashed var(--line); background: transparent; color: var(--muted); font: 500 .82rem var(--body); cursor: pointer; }
+.sug:hover { border-color: var(--accent); color: var(--accent-ink); }
+
+.actions { position: sticky; bottom: 0; z-index: 5; background: var(--card); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom, 0px); }
+.actions .wrap { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding-block: 12px; }
+.btn { font: 700 .82rem var(--display); text-transform: uppercase; letter-spacing: .02em; min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1.5px solid var(--accent); background: var(--accent); color: #fff; cursor: pointer; }
+.btn--ghost { background: transparent; color: var(--accent-ink); }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.msg { font-size: .84rem; color: var(--muted); flex: 1 1 200px; min-width: 0; }
+.msg.ok { color: var(--ok); font-weight: 600; }
+.msg.err { color: var(--accent-ink); font-weight: 600; }
+.foot { padding-block: 20px 110px; font-size: .78rem; color: var(--muted); }
+@media (max-width: 640px) {
+  .grid { grid-template-columns: 1fr; }
+  .svc__row { grid-template-columns: 1fr 1fr; }
+  .svc__row b { grid-column: 1 / -1; }
+  .svcx__row { grid-template-columns: 1fr auto; }
+  .svcx__row select, .svcx__row input[data-p=det] { grid-column: 1 / -1; }
+}
+@media (prefers-reduced-motion: reduce) { .bar i { transition: none; } }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <span class="brand">TPC · Levantamiento</span>
+    <select id="country" aria-label="País">
+      <option value="">Elegir país…</option>
+    </select>
+    <div class="bar"><small id="progTxt">0 de 0 campos</small><span><i id="progBar"></i></span></div>
+    <span class="state" id="state">Cargando…</span>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="intro">
+    <h1>Datos de su país para la <b>web 2027</b></h1>
+    <p>Con estas respuestas armamos la página de su país en el nuevo sitio regional, la ficha de Google y las campañas de marketing. Toma unos 20 minutos. Puede guardar y seguir después.</p>
+    <div class="legend"><span class="pre">Fondo rosado: dato que ya tenemos. Confírmelo o corríjalo.</span><span>Fondo blanco: dato que falta.</span></div>
+    <p class="byline">Elaborado por Daniel Aguilar · Equipo de Marketing TPC · diciembre 2026</p>
+  </div>
+  <p class="pick" id="pickNote">Para empezar, elija su país en la barra de arriba.</p>
+  <form id="form" novalidate hidden></form>
+  <p class="foot">Las respuestas se usan solo para el sitio web y el marketing de TPC. Si algo no aplica en su país, escriba "No aplica".</p>
+</main>
+
+<div class="actions">
+  <div class="wrap">
+    <button class="btn" type="button" id="save" disabled>Guardar respuestas</button>
+    <button class="btn btn--ghost" type="button" id="copy" disabled>Copiar respuestas</button>
+    <span class="msg" id="msg" role="status"></span>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var SVC = ['Administración de planilla / nómina y payroll', 'Conserjería y limpieza profesional', 'Merchandising y promotoría', 'Outsourcing / BPO de personal', 'Facility management', 'Reclutamiento y selección', 'Sanitización y desinfección', 'Control de plagas', 'Odorcontrol / control de olores'];
+  var SUGGEST = ['Seguridad', 'Mantenimiento', 'Jardinería', 'Mensajería', 'Call center', 'Personal temporal para eventos', 'Capacitación', 'Fumigación agrícola'];
+  // Lo que hoy dice el demo de cada país (para confirmar o corregir)
+  var C = {
+    gt: { name: 'Guatemala', city: 'Ciudad de Guatemala', phones: '+502 2307-4700', ss: 'IGSS (Instituto Guatemalteco de Seguridad Social)', extra: 'IRTRA e INTECAP', perks: 'Bono 14 (julio), aguinaldo (diciembre), vacaciones e indemnización según el Código de Trabajo.', term: 'Planilla', demo: 'chapines', place: 'Antigua Guatemala · Arco de Santa Catalina y Volcán de Agua', culture: 'Tejido maya en telar de cintura', facts: '25 idiomas (22 mayas, garífuna, xinca y español) · 3 sitios Patrimonio Mundial (Tikal, Antigua, Quiriguá) · Café de altura' },
+    sv: { name: 'El Salvador', city: 'San Salvador', phones: '+503 2247-6800', ss: 'ISSS (Instituto Salvadoreño del Seguro Social)', extra: 'AFP e INSAFORP', perks: 'Aguinaldo, vacaciones y prestaciones según el Código de Trabajo salvadoreño.', term: 'Planilla', demo: 'guanacos', place: 'Lago de Coatepeque, Santa Ana', culture: 'Pupusas en comal, el plato nacional', facts: 'Pupusas, con día nacional el segundo domingo de noviembre · Joya de Cerén, Patrimonio Mundial · Más de 20 volcanes' },
+    hn: { name: 'Honduras', city: 'Tegucigalpa y San Pedro Sula', phones: 'Tegucigalpa +504 2225-2327 · San Pedro Sula +504 2557-0147', ss: 'IHSS (Instituto Hondureño de Seguridad Social)', extra: 'RAP e INFOP', perks: 'Décimo tercer y décimo cuarto mes, vacaciones y prestaciones de ley.', term: 'Planilla', demo: 'catrachos', place: 'Sitio maya de Copán', culture: 'Roatán, Islas de la Bahía', facts: 'Copán, Patrimonio Mundial · Arrecife mesoamericano · Herencia garífuna, Patrimonio Inmaterial' },
+    ni: { name: 'Nicaragua', city: 'Managua', phones: '+505 2226-4767', ss: 'INSS (Instituto Nicaragüense de Seguridad Social)', extra: 'INATEC', perks: 'Décimo tercer mes, vacaciones e indemnización según el Código del Trabajo.', term: 'Planilla', demo: 'nicas', place: 'Catedral de Granada y Volcán Mombacho', culture: 'Hamacas artesanales de Masaya', facts: 'Cocibolca, el lago más grande de Centroamérica · Rubén Darío · 2 sitios Patrimonio Mundial (León Viejo y Catedral de León)' },
+    cr: { name: 'Costa Rica', city: 'San José', phones: '+506 2505-5442', ss: 'CCSS (Caja Costarricense de Seguro Social)', extra: 'Póliza de riesgos del trabajo (INS)', perks: 'Aguinaldo, vacaciones, cesantía y preaviso según el Código de Trabajo.', term: 'Planilla', demo: 'ticos', place: 'Volcán Arenal', culture: 'Carreta típica pintada de Sarchí', facts: '5 % de la biodiversidad del planeta · "Pura vida" · Boyeo y carreta, Patrimonio Inmaterial' },
+    pa: { name: 'Panamá', city: 'Ciudad de Panamá', phones: '+507 6231-6901', ss: 'CSS (Caja de Seguro Social)', extra: 'Seguro educativo', perks: 'Décimo tercer mes, vacaciones y prima de antigüedad según el Código de Trabajo.', term: 'Planilla', demo: 'panameños', place: 'Ciudad de Panamá desde el Casco Antiguo', culture: 'Mola guna, arte textil panameño', facts: 'El Canal · Hub logístico y financiero · La mola guna' },
+    co: { name: 'Colombia', city: 'Bogotá y Cali', phones: 'Bogotá +57 601 805 9818 · Cali +57 602 345 1343', ss: 'PILA (EPS, pensión, ARL y caja de compensación)', extra: 'Cajas de compensación', perks: 'Prima de servicios, cesantías e intereses, vacaciones y dotación.', term: 'Nómina', demo: 'colombianos', place: 'Bogotá desde Monserrate', culture: 'Café recién cosechado del Eje Cafetero', facts: 'Paisaje Cultural Cafetero, Patrimonio Mundial · N.º 2 en biodiversidad · Cali, capital de la salsa' },
+    do: { name: 'República Dominicana', city: 'Santo Domingo', phones: '+1 809 865-6062', ss: 'TSS (SFS, AFP y SRL)', extra: 'INFOTEP', perks: 'Salario de Navidad, vacaciones y participación en los beneficios según el Código de Trabajo.', term: 'Nómina', demo: 'dominicanos', place: 'Ciudad Colonial de Santo Domingo', culture: 'Tambora, güira y acordeón del merengue', facts: 'Primera ciudad colonial de América · Merengue, Patrimonio Inmaterial · Béisbol' },
+  };
+
+  // Secciones. Tipos: t texto, a texto largo, u enlace, s selección, m varias opciones, svc tabla de servicios.
+  // pre(c) = dato actual del demo, para confirmar.
+  var S = [
+    { t: 'Quién responde', d: 'Para saber a quién llamar si tenemos dudas.', f: [
+      { id: 'resp_nombre', l: 'Nombre completo', t: 't' },
+      { id: 'resp_cargo', l: 'Cargo', t: 't' },
+      { id: 'resp_contacto', l: 'Correo o WhatsApp', t: 't' },
+      { id: 'resp_apoyo', l: '¿Quién más del país debe revisar estas respuestas?', t: 't', h: 'Ej.: Legal, Planilla, Operaciones.' } ] },
+    { t: 'Oficina y ficha de Google', d: 'La ficha de Google es lo primero que ve un cliente que busca outsourcing en su ciudad.', f: [
+      { id: 'of_ciudades', l: 'Ciudad u oficinas', t: 't', pre: function (c) { return c.city; } },
+      { id: 'of_direccion', l: 'Dirección exacta de cada oficina', t: 'a', h: 'Tal como debe salir en Google Maps, con zona, colonia o barrio.' },
+      { id: 'of_horario', l: 'Horario de atención', t: 't', h: 'Ej.: lunes a viernes de 8:00 a 17:00.' },
+      { id: 'of_cobertura', l: 'Ciudades o departamentos que cubren', t: 'a', h: 'Donde sí pueden dar servicio. Sirve para que Google nos muestre en esas ciudades.' },
+      { id: 'of_leads', l: '¿A quién deben llegar las solicitudes de la web?', t: 't', h: 'Nombre y correo de quien atiende las cotizaciones del país.' },
+      { id: 'of_telefonos', l: 'Teléfonos fijos', t: 't', pre: function (c) { return c.phones; } },
+      { id: 'of_whatsapp', l: 'WhatsApp comercial del país', t: 't', h: 'Número que atiende a empresas que piden cotización.' },
+      { id: 'of_correo', l: 'Correo comercial del país', t: 't' },
+      { id: 'of_gbp', l: 'Enlace de la ficha de Google (si existe)', t: 'u', h: 'Búsquela en Google Maps y copie el enlace de "Compartir".' },
+      { id: 'of_gbp_admin', l: '¿Quién tiene acceso a esa ficha?', t: 't', h: 'Nombre y correo de quien la administra, o "No sabemos".' } ] },
+    { t: 'Redes sociales del país', d: 'Para enlazarlas desde la página del país y coordinar campañas.', f: [
+      { id: 'rs_facebook', l: 'Facebook', t: 'u', h: 'Enlace, o "Usamos la regional".' },
+      { id: 'rs_instagram', l: 'Instagram', t: 'u' },
+      { id: 'rs_linkedin', l: 'LinkedIn', t: 'u' },
+      { id: 'rs_tiktok', l: 'TikTok', t: 'u' },
+      { id: 'rs_otras', l: 'Otras (YouTube, X, directorios)', t: 't' },
+      { id: 'rs_quien', l: '¿Quién publica en las redes del país?', t: 't' },
+      { id: 'rs_red_clave', l: '¿En qué red están sus clientes empresariales?', t: 'm', o: ['LinkedIn', 'Facebook', 'Instagram', 'WhatsApp', 'TikTok', 'Correo', 'Eventos y gremiales'] } ] },
+    { t: 'Servicios que ofrece el país', d: 'La página del país solo debe mostrar lo que realmente se vende ahí.', f: [
+      { id: 'svc_tabla', l: 'Para cada servicio, marque si se ofrece y agregue un detalle', t: 'svc', h: 'Detalle útil: tipo de cliente, ciudades que cubren o algo que los diferencia.' },
+      { id: 'svc_top', l: '¿Cuál es el servicio que más se vende en su país?', t: 's', o: SVC },
+      { id: 'svc_otros', l: 'Otros servicios que ofrecen y no están en la lista', t: 'svcx', h: 'Use "Agregar servicio" una vez por cada uno. Puede tocar una sugerencia para agregarla rápido.' },
+      { id: 'svc_sectores', l: 'Sectores de sus principales clientes', t: 'm', o: ['Retail y supermercados', 'Consumo masivo', 'Manufactura', 'Logística', 'Agroindustria', 'Banca y seguros', 'Farmacéutica', 'Tecnología', 'ONG y organismos', 'Gobierno', 'Construcción', 'Hoteles y restaurantes'] },
+      { id: 'svc_tamano', l: 'Tamaño típico de cliente', t: 'm', o: ['Pequeña (1 a 25)', 'Mediana (26 a 100)', 'Grande (101 a 500)', 'Corporativo (más de 500)', 'Multinacional'] },
+      { id: 'svc_termino', l: '¿Cómo le dicen los clientes al pago de salarios?', t: 's', o: ['Planilla', 'Nómina', 'Payroll', 'Otro'], pre: function (c) { return c.term; } },
+      { id: 'svc_busquedas', l: '¿Qué escriben los clientes en Google cuando buscan lo que vendemos?', t: 'a', h: 'Palabras reales que escucha en ventas. Ej.: "empresa de limpieza en Tegucigalpa", "outsourcing de planilla".' },
+      { id: 'svc_objeciones', l: 'Las 3 objeciones que más escucha en ventas', t: 'a', h: 'Ej.: "es caro", "ya tengo proveedor", "me da miedo la ley".' } ] },
+    { t: 'Ley laboral y nombres correctos', d: 'Si un nombre está mal escrito en la web, el cliente pierde confianza. Lo valida Legal o Planilla.', f: [
+      { id: 'lg_ss', l: 'Nombre correcto de la seguridad social', t: 't', pre: function (c) { return c.ss; }, h: 'Sigla y nombre completo, como los usa la gente.' },
+      { id: 'lg_otras', l: 'Otras instituciones o aportes patronales', t: 't', pre: function (c) { return c.extra; } },
+      { id: 'lg_prest', l: 'Prestaciones de ley y cuándo se pagan', t: 'a', pre: function (c) { return c.perks; }, h: 'Con el mes de pago de cada una.' },
+      { id: 'lg_fechas', l: 'Fechas clave del año laboral', t: 'a', h: 'Pagos de prestaciones, declaraciones y cambios de salario mínimo. Lo usaremos para un "Calendario laboral 2027".' },
+      { id: 'lg_costo', l: 'Ejemplo de costo de un colaborador', t: 'a', h: 'Salario base + porcentaje patronal aproximado. Solo si Legal o Planilla lo aprueba para publicar.' },
+      { id: 'lg_fuente', l: 'Fuente oficial para verificar', t: 'u', h: 'Página del ministerio o de la institución.' },
+      { id: 'lg_valida', l: '¿Quién validó esta sección?', t: 't' } ] },
+    { t: 'Compromisos que podemos firmar', d: 'La web promete estos tiempos. Deben ser reales en su país.', f: [
+      { id: 'cp_propuesta', l: 'Tiempo para enviar una propuesta', t: 't', pre: function () { return '1 día hábil'; } },
+      { id: 'cp_ausencia', l: 'Tiempo para cubrir una ausencia', t: 't', pre: function () { return '24 horas'; } },
+      { id: 'cp_cuotas', l: '¿Garantizamos el pago puntual de cuotas y prestaciones?', t: 't', pre: function () { return 'Sí, 100 % a tiempo'; } },
+      { id: 'cp_reportes', l: '¿Qué reportes recibe el cliente y cada cuánto?', t: 'a' },
+      { id: 'cp_garantia', l: 'Garantía de reemplazo en reclutamiento', t: 't', h: 'Ej.: 60 días.' } ] },
+    { t: 'Cifras y prueba social', d: 'Los números y los nombres convencen más que los adjetivos.', f: [
+      { id: 'cf_anios', l: 'Años de TPC en el país', t: 't' },
+      { id: 'cf_clientes', l: 'Clientes activos (aproximado)', t: 't' },
+      { id: 'cf_colab', l: 'Colaboradores administrados (aproximado)', t: 't' },
+      { id: 'cf_publicar', l: '¿Podemos publicar estas cifras?', t: 's', o: ['Sí', 'Solo redondeadas', 'No'] },
+      { id: 'cf_clientes_nom', l: 'Clientes que podemos nombrar en la web', t: 'a', h: 'Solo con permiso del cliente.' },
+      { id: 'cf_testimonio', l: 'Un testimonio de cliente', t: 'a', h: 'Nombre, cargo, empresa, una frase y un resultado (ej.: "redujimos la rotación en 30 %"). Indique si hay permiso.' },
+      { id: 'cf_certif', l: 'Certificaciones, gremiales, cámaras o premios', t: 'a', h: 'Ej.: cámara de comercio, ISO, Buenas Prácticas Laborales, gremial de outsourcing.' } ] },
+    { t: 'Cultura y forma de hablar', d: 'Queremos que la página suene de su país y no de otro.', f: [
+      { id: 'cu_gentilicio', l: '¿La gente de su país se dice así y le gusta?', t: 't', pre: function (c) { return 'Somos ' + c.demo; }, h: 'Si suena informal o no les gusta, escriba cómo prefieren decirlo.' },
+      { id: 'cu_trato', l: '¿Cómo se le habla a un cliente empresarial?', t: 's', o: ['Usted', 'Tú', 'Vos', 'Depende'] },
+      { id: 'cu_evitar', l: 'Palabras o frases que se deben evitar', t: 'a', h: 'Palabras que en su país suenan mal, a otro país o a algo distinto.' },
+      { id: 'cu_lugar', l: 'Lugar emblemático para la foto del país', t: 't', pre: function (c) { return c.place; } },
+      { id: 'cu_detalle', l: 'Detalle de cultura para la segunda foto', t: 't', pre: function (c) { return c.culture; } },
+      { id: 'cu_datos', l: 'Los 3 datos del país que muestra la web', t: 'a', pre: function (c) { return c.facts; } },
+      { id: 'cu_fechas', l: 'Fechas importantes para campañas', t: 'a', h: 'Feriados, temporadas altas de contratación, ferias o eventos del sector.' } ] },
+    { t: 'Competencia local', d: 'Para destacar lo que ellos no dicen.', f: [
+      { id: 'co_nombres', l: 'Los 3 competidores principales en su país', t: 'a', h: 'Nombre y página web, si la conoce.' },
+      { id: 'co_ellos', l: '¿Qué hacen mejor ellos?', t: 'a' },
+      { id: 'co_nosotros', l: '¿Por qué nos eligen los clientes a nosotros?', t: 'a' } ] },
+    { t: 'Fotos y material', d: 'Las fotos de la demo son hechas con IA. Las reales funcionan mejor.', f: [
+      { id: 'ft_equipo', l: 'Enlace de la carpeta con las fotos', t: 'u', h: 'Pegue aquí el enlace. Las indicaciones están en el correo.' },
+      { id: 'ft_permiso', l: '¿Las personas de las fotos aceptan salir en la web?', t: 's', o: ['Sí', 'Hay que pedirlo', 'No'] },
+      { id: 'ft_otros', l: 'Otro material útil', t: 'a', h: 'Videos, presentaciones comerciales, casos, notas de prensa.' },
+      { id: 'ft_comentarios', l: 'Comentarios finales', t: 'a' } ] },
+  ];
+
+  var $ = function (id) { return document.getElementById(id); };
+  var form = $('form'), sel = $('country'), msg = $('msg'), stateEl = $('state');
+  var esc = function (s) { return String(s).replace(/[&<>"']/g, function (ch) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]; }); };
+  Object.keys(C).forEach(function (k) { var o = document.createElement('option'); o.value = k; o.textContent = C[k].name; sel.appendChild(o); });
+
+  // Las respuestas se guardan en el Google Sheet de Marketing mediante un Apps Script publicado como aplicación web.
+  var ENDPOINT = 'https://script.google.com/macros/s/AKfycbzEPzLgwVVdm28mTcR61yJ-Lc6dyoZhneXYPlS_gBkU_R0mIIKuW_1DMHGBAqFSJ4HR/exec';
+  var canWrite = true, current = '', dirty = false, loadSeq = 0;
+  var draftKey = function (k) { return 'tpcLev_' + k; };
+
+  function render(code, saved) {
+    var c = C[code]; saved = saved || {};
+    var v = saved.values || {}, ok = saved.ok || {};
+    form.innerHTML = S.map(function (s, i) {
+      return '<section class="sec"><div class="sec__head"><span class="num">' + (i + 1) + '</span><h2>' + esc(s.t) + '</h2><p>' + esc(s.d) + '</p></div><div class="grid">' +
+        s.f.map(function (f) { return field(f, c, v, ok); }).join('') + '</div></section>';
+    }).join('');
+    form.hidden = false; $('pickNote').hidden = true;
+    $('save').disabled = false; $('copy').disabled = false;
+    form.querySelectorAll('[data-svcx]').forEach(function (box) {
+      var names = Array.prototype.map.call(box.querySelectorAll('[data-p=name]'), function (i) { return i.value; });
+      box.parentNode.querySelectorAll('.sug').forEach(function (b) { if (names.indexOf(b.dataset.add) > -1) b.remove(); });
+    });
+    progress();
+  }
+
+  function field(f, c, v, ok) {
+    var pre = f.pre ? f.pre(c) : null;
+    var val = v[f.id] != null ? v[f.id] : (pre || '');
+    var full = (f.t === 'a' || f.t === 'm' || f.t === 'svc' || f.t === 'svcx' || f.t === 's') ? ' full' : '';
+    var cls = 'f' + full + (pre ? (ok[f.id] ? ' is-ok' : ' is-pre') : '');
+    var id = 'q_' + f.id, h = f.h ? '<span class="hint">' + esc(f.h) + '</span>' : '';
+    var okbox = pre ? '<label class="okbox"><input type="checkbox" data-ok="' + f.id + '"' + (ok[f.id] ? ' checked' : '') + '> Confirmado</label>' : '';
+    var input;
+    if (f.t === 'a') input = '<textarea id="' + id + '" data-k="' + f.id + '">' + esc(val) + '</textarea>';
+    else if (f.t === 's') input = '<select class="in" id="' + id + '" data-k="' + f.id + '"><option value="">Elegir…</option>' + f.o.map(function (o) { return '<option' + (o === val ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') + '</select>';
+    else if (f.t === 'm') {
+      var arr = Array.isArray(val) ? val : [];
+      return '<div class="' + cls + '"><span class="lbl">' + esc(f.l) + '</span>' + h + '<div class="chips" data-m="' + f.id + '">' + f.o.map(function (o) { return '<label class="chip"><input type="checkbox" value="' + esc(o) + '"' + (arr.indexOf(o) > -1 ? ' checked' : '') + '>' + esc(o) + '</label>'; }).join('') + '</div></div>';
+    } else if (f.t === 'svc') {
+      var t = val && typeof val === 'object' ? val : {};
+      return '<div class="' + cls + '"><span class="lbl">' + esc(f.l) + '</span>' + h + '<div class="svc" data-svc="' + f.id + '">' + SVC.map(function (s, i) {
+        var r = t[i] || {};
+        return '<div class="svc__row"><b>' + esc(s) + '</b><select class="in" data-i="' + i + '" data-p="st" aria-label="¿Se ofrece? ' + esc(s) + '"><option value="">¿Se ofrece?</option>' +
+          ['Sí, se vende mucho', 'Sí, se vende poco', 'Sí, pero casi no se vende', 'No se ofrece'].map(function (o) { return '<option' + (r.st === o ? ' selected' : '') + '>' + o + '</option>'; }).join('') +
+          '</select><input type="text" data-i="' + i + '" data-p="det" placeholder="Detalle" value="' + esc(r.det || '') + '" aria-label="Detalle ' + esc(s) + '"></div>';
+      }).join('') + '</div></div>';
+    } else if (f.t === 'svcx') {
+      var rows = Array.isArray(val) ? val : [];
+      return '<div class="' + cls + '"><span class="lbl">' + esc(f.l) + '</span>' + h + '<div class="svc" data-svcx="' + f.id + '">' + rows.map(xrow).join('') + '</div>' +
+        '<div class="svcx__tools"><button type="button" class="btn btn--ghost svcx__add" data-add="">+ Agregar servicio</button>' +
+        SUGGEST.map(function (s) { return '<button type="button" class="sug" data-add="' + esc(s) + '">' + esc(s) + '</button>'; }).join('') + '</div></div>';
+    } else input = '<input type="' + (f.t === 'u' ? 'url' : 'text') + '" id="' + id + '" data-k="' + f.id + '" value="' + esc(val) + '">';
+    return '<div class="' + cls + '"><label for="' + id + '">' + esc(f.l) + '</label>' + h + input + okbox + '</div>';
+  }
+
+  var ST = ['Sí, se vende mucho', 'Sí, se vende poco', 'Sí, pero casi no se vende', 'No se ofrece'];
+  function xrow(r) {
+    r = r || {};
+    return '<div class="svc__row svcx__row"><input type="text" data-p="name" placeholder="Nombre del servicio" value="' + esc(r.name || '') + '" aria-label="Nombre del servicio">' +
+      '<select class="in" data-p="st" aria-label="¿Cuánto se vende?"><option value="">¿Cuánto se vende?</option>' + ST.slice(0, 3).map(function (o) { return '<option' + (r.st === o ? ' selected' : '') + '>' + o + '</option>'; }).join('') + '</select>' +
+      '<input type="text" data-p="det" placeholder="Detalle" value="' + esc(r.det || '') + '" aria-label="Detalle"><button type="button" class="svcx__del" aria-label="Quitar este servicio">×</button></div>';
+  }
+  form.addEventListener('click', function (e) {
+    var add = e.target.closest('[data-add]'), del = e.target.closest('.svcx__del');
+    if (add) {
+      var box = add.closest('.f').querySelector('[data-svcx]');
+      box.insertAdjacentHTML('beforeend', xrow({ name: add.dataset.add }));
+      var rows = box.querySelectorAll('.svcx__row'), last = rows[rows.length - 1];
+      (add.dataset.add ? last.querySelector('select') : last.querySelector('input')).focus();
+      if (add.classList.contains('sug')) add.remove();
+      form.dispatchEvent(new Event('input'));
+    } else if (del) { del.closest('.svcx__row').remove(); form.dispatchEvent(new Event('input')); }
+  });
+
+  function collect() {
+    var values = {}, ok = {};
+    form.querySelectorAll('[data-k]').forEach(function (el) { values[el.dataset.k] = el.value.trim(); });
+    form.querySelectorAll('[data-m]').forEach(function (box) { values[box.dataset.m] = Array.prototype.map.call(box.querySelectorAll('input:checked'), function (i) { return i.value; }); });
+    form.querySelectorAll('[data-svc]').forEach(function (box) {
+      var t = {}; box.querySelectorAll('[data-i]').forEach(function (el) { (t[el.dataset.i] = t[el.dataset.i] || {})[el.dataset.p] = el.value.trim(); });
+      values[box.dataset.svc] = t;
+    });
+    form.querySelectorAll('[data-svcx]').forEach(function (box) {
+      values[box.dataset.svcx] = Array.prototype.map.call(box.querySelectorAll('.svcx__row'), function (r) {
+        var o = {}; r.querySelectorAll('[data-p]').forEach(function (el) { o[el.dataset.p] = el.value.trim(); }); return o;
+      }).filter(function (o) { return o.name; });
+    });
+    form.querySelectorAll('[data-ok]').forEach(function (el) { ok[el.dataset.ok] = el.checked; });
+    return { values: values, ok: ok };
+  }
+
+  function filled(f, v, ok) {
+    var x = v[f.id];
+    if (f.pre) return !!ok[f.id] || (x && x !== f.pre(C[current]));
+    if (f.t === 'svc') return x && Object.keys(x).some(function (k) { return x[k].st; });
+    return Array.isArray(x) ? x.length > 0 : !!x;
+  }
+  function progress() {
+    var d = collect(), n = 0, tot = 0;
+    S.forEach(function (s) { s.f.forEach(function (f) { tot++; if (filled(f, d.values, d.ok)) n++; }); });
+    $('progTxt').textContent = n + ' de ' + tot + ' campos listos';
+    $('progBar').style.width = Math.round(n / tot * 100) + '%';
+  }
+
+  form.addEventListener('input', function (e) {
+    dirty = true;
+    var okb = e.target.dataset && e.target.dataset.ok;
+    if (okb) { var f = e.target.closest('.f'); f.classList.toggle('is-ok', e.target.checked); f.classList.toggle('is-pre', !e.target.checked); }
+    progress();
+    try { localStorage.setItem(draftKey(current), JSON.stringify(collect())); } catch (err) {}
+    if (canWrite) setMsg('Hay cambios sin guardar.', '');
+  });
+
+  function setMsg(t, kind) { msg.textContent = t; msg.className = 'msg' + (kind ? ' ' + kind : ''); }
+
+  function loadCountry(code) {
+    current = code; dirty = false;
+    var seq = ++loadSeq;
+    if (!code) { form.hidden = true; $('pickNote').hidden = false; return; }
+    var draft = null;
+    try { draft = JSON.parse(localStorage.getItem(draftKey(code)) || 'null'); } catch (e) {}
+    render(code, draft);
+    if (draft) setMsg('Tiene cambios en este equipo que aún no ha guardado. Presione "Guardar respuestas".', '');
+    else setMsg('Buscando respuestas guardadas…', '');
+    var timer = setTimeout(function () { if (seq === loadSeq && !draft) setMsg('No se pudo cargar lo guardado. Puede seguir llenando.', 'err'); }, 15000);
+    fetch(ENDPOINT + '?code=' + encodeURIComponent(code)).then(function (r) { return r.json(); }).then(function (j) {
+      clearTimeout(timer);
+      if (seq !== loadSeq) return;
+      var d = j && j.data;
+      if (d && !draft && !dirty) {
+        render(code, d);
+        setMsg(d.updatedAt ? 'Última versión guardada: ' + new Date(d.updatedAt).toLocaleString('es') : '', '');
+      } else if (!draft) setMsg('', '');
+    }).catch(function () { clearTimeout(timer); if (seq === loadSeq && !draft) setMsg('No se pudo cargar lo guardado. Puede seguir llenando.', 'err'); });
+  }
+
+  // Filas para el Sheet: Sección | Pregunta | respuesta (mismo orden que tools/levantamiento-sheet.js)
+  function sheetRows(d) {
+    var clean = function (x) { return String(x == null ? '' : x).replace(/[\t\r\n]+/g, ' / ').trim(); };
+    var rows = [];
+    S.forEach(function (s, i) {
+      var sec = (i + 1) + '. ' + s.t;
+      s.f.forEach(function (f) {
+        var x = d.values[f.id];
+        if (f.t === 'svc') SVC.forEach(function (n, j) { var r = (x || {})[j] || {}; rows.push([sec, 'Servicio: ' + n, clean([r.st, r.det].filter(Boolean).join(' · '))]); });
+        else if (f.t === 'svcx') rows.push([sec, f.l, clean((x || []).map(function (r) { return [r.name, r.st, r.det].filter(Boolean).join(' · '); }).join(' / '))]);
+        else {
+          var out = Array.isArray(x) ? x.join(', ') : x;
+          if (f.pre && out) out += d.ok[f.id] ? ' ✓' : ' (sin confirmar)';
+          rows.push([sec, f.l, clean(out)]);
+        }
+      });
+    });
+    return rows;
+  }
+
+  sel.addEventListener('change', function () { loadCountry(sel.value); window.scrollTo(0, 0); });
+
+  $('save').addEventListener('click', async function () {
+    if (!current) return;
+    var b = this; b.disabled = true; setMsg('Guardando…', '');
+    var d = collect();
+    try {
+      var r = await fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ code: current, values: d.values, ok: d.ok, rows: sheetRows(d) }) });
+      var j = await r.json();
+      if (!j || !j.ok) throw new Error((j && j.error) || 'error');
+      dirty = false; setMsg('Guardado. Marketing ya recibió sus respuestas. Puede seguir después desde cualquier equipo.', 'ok');
+      try { localStorage.removeItem(draftKey(current)); } catch (err) {}
+    } catch (err) {
+      setMsg('No se pudo guardar. Revise su internet e intente otra vez. Si sigue fallando, use "Copiar respuestas" y envíelas a Marketing.', 'err');
+    }
+    b.disabled = false;
+  });
+
+  $('copy').addEventListener('click', function () {
+    if (!current) return;
+    var d = collect(), lines = ['LEVANTAMIENTO WEB 2027 · ' + C[current].name.toUpperCase(), ''];
+    S.forEach(function (s, i) {
+      lines.push((i + 1) + '. ' + s.t.toUpperCase());
+      s.f.forEach(function (f) {
+        var x = d.values[f.id], out;
+        if (f.t === 'svc') out = '\n' + SVC.map(function (n, j) { var r = (x || {})[j] || {}; return '   - ' + n + ': ' + (r.st || '—') + (r.det ? ' · ' + r.det : ''); }).join('\n');
+        else if (f.t === 'svcx') out = (x && x.length) ? '\n' + x.map(function (r) { return '   - ' + r.name + ': ' + (r.st || '—') + (r.det ? ' · ' + r.det : ''); }).join('\n') : '—';
+        else out = Array.isArray(x) ? x.join(', ') : (x || '—');
+        lines.push('- ' + f.l + (f.pre ? (d.ok[f.id] ? ' [confirmado]' : ' [por confirmar]') : '') + ': ' + out);
+      });
+      lines.push('');
+    });
+    var txt = lines.join('\n');
+    var done = function () { setMsg('Copiado. Péguelo en un correo o WhatsApp para Marketing.', 'ok'); };
+    try {
+      navigator.clipboard.writeText(txt).then(done, fallback);
+    } catch (e) { fallback(); }
+    function fallback() {
+      var ta = document.createElement('textarea'); ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); done(); } catch (e) { setMsg('No se pudo copiar. Seleccione el texto manualmente.', 'err'); }
+      ta.remove();
+    }
+  });
+
+  stateEl.textContent = 'Las respuestas se guardan en línea';
+})();
+</script>
+
+</body>
+</html>
