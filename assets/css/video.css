@@ -18,52 +18,44 @@
 
 /* Mini reproductor: el marco sale de la sección y queda flotando abajo a la izquierda */
 .vid__x, .vid__up { display: none; }
-.vid.mini .vid__frame { position: fixed; inset: auto auto 20px 20px; width: min(340px, 62vw); aspect-ratio: 16 / 9; z-index: 120; border-radius: 14px; overflow: hidden;
+.hvid.mini .vid__frame, .vid.mini .vid__frame { position: fixed; inset: auto auto 20px 20px; width: min(340px, 62vw); aspect-ratio: 16 / 9; z-index: 120; border-radius: 14px; overflow: hidden;
   box-shadow: 0 18px 50px rgba(0,0,0,.45); animation: vidMini .45s cubic-bezier(.2,.8,.2,1) both; }
-.vid.mini .vid__x, .vid.mini .vid__up { display: grid; place-items: center; position: absolute; top: 8px; z-index: 3; width: 30px; height: 30px; border-radius: 50%;
+.hvid.mini .vid__x, .hvid.mini .vid__up, .vid.mini .vid__x, .vid.mini .vid__up { display: grid; place-items: center; position: absolute; top: 8px; z-index: 3; width: 30px; height: 30px; border-radius: 50%;
   border: 0; cursor: pointer; background: rgba(15,15,15,.75); color: #fff; font: 700 16px/1 var(--font-body); }
-.vid.mini .vid__x { right: 8px; } .vid.mini .vid__up { right: 44px; }
-.vid.mini .vid__x:hover, .vid.mini .vid__up:hover { background: var(--red); }
+.hvid.mini .vid__x, .vid.mini .vid__x { right: 8px; } .hvid.mini .vid__up, .vid.mini .vid__up { right: 44px; }
+.hvid.mini .vid__x:hover, .hvid.mini .vid__up:hover, .vid.mini .vid__x:hover, .vid.mini .vid__up:hover { background: var(--red); }
 @keyframes vidMini { from { opacity: 0; transform: translateY(24px) scale(.9); } }
-@media (prefers-reduced-motion: reduce) { .vid__btn, .vid.mini .vid__frame { animation: none; } }
-@media (max-width: 600px) { .vid.mini .vid__frame { left: 12px; bottom: 84px; } }
+@media (prefers-reduced-motion: reduce) { .vid__btn, .hvid.mini .vid__frame, .vid.mini .vid__frame { animation: none; } }
+@media (max-width: 600px) { .hvid.mini .vid__frame, .vid.mini .vid__frame { left: 12px; bottom: 84px; } }
 
 /* Portada del país con video de fondo (toma tipo dron). Termina en el último cuadro y se queda ahí. */
 .chero__bg { position: absolute; }
 .chero__vid { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 @media (prefers-reduced-motion: reduce) { .chero__vid { display: none; } }
 
-/* Toma aérea de la sede (regional): franja a todo el ancho, sin nada encima del final */
-.dron { position: relative; overflow: hidden; background: #0d0f14; height: min(92vh, 56.25vw); min-height: 340px; }
-.dron__vid, .dron__still { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.dron__still { display: none; }
-.dron::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
-  background: linear-gradient(115deg, rgba(10,12,18,.72) 0%, rgba(10,12,18,.25) 38%, transparent 60%); opacity: 0; transition: opacity 1s ease; }
-.dron__chip { position: absolute; z-index: 2; left: clamp(16px, 4vw, 56px); bottom: clamp(16px, 4vw, 48px);
-  padding: 8px 14px; border-radius: 999px; background: rgba(10,12,18,.55); backdrop-filter: blur(6px);
-  color: #fff; font-size: 13px; letter-spacing: .04em; transition: opacity .6s ease; }
-.dron__cap { position: absolute; z-index: 2; left: clamp(16px, 4vw, 56px); top: clamp(24px, 6vw, 80px); max-width: 520px; color: #fff;
-  opacity: 0; transform: translateY(18px); transition: opacity .9s ease, transform .9s cubic-bezier(.2,.7,.2,1); }
-.dron__cap .eyebrow { color: #fff; }
-.dron__cap h2 { color: #fff; font-size: clamp(28px, 4.2vw, 56px); line-height: 1.05; margin: 10px 0 12px; text-shadow: 0 2px 18px rgba(0,0,0,.35); }
-.dron__cap p:last-child { font-size: clamp(15px, 1.4vw, 18px); opacity: .92; margin: 0; }
-.dron__again { position: absolute; z-index: 2; right: clamp(16px, 4vw, 56px); bottom: clamp(16px, 4vw, 48px);
-  padding: 10px 16px; border: 1px solid rgba(255,255,255,.5); border-radius: 999px; background: rgba(10,12,18,.45);
-  color: #fff; font: inherit; font-size: 14px; cursor: pointer; opacity: 0; pointer-events: none; transition: opacity .6s ease, background .2s; }
-.dron__again:hover { background: var(--red); border-color: var(--red); }
-.dron.fin::before, .dron.fin .dron__cap { opacity: 1; transform: none; }
-.dron.fin .dron__chip { opacity: 0; }
-.dron.fin .dron__again { opacity: 1; pointer-events: auto; }
-@media (max-width: 700px) {
-  .dron { height: auto; min-height: 0; }
-  .dron__cap { position: static; max-width: none; padding: 20px 16px 24px; background: #0d0f14; opacity: 1; transform: none; }
-  .dron__cap h2 { font-size: 26px; }
-  .dron__vid, .dron__still { position: relative; aspect-ratio: 16 / 9; height: auto; display: block; }
-  .dron::before { display: none; }
-  .dron__chip { bottom: auto; top: 12px; left: 12px; }
-  .dron__again { bottom: auto; top: 12px; right: 12px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .dron__vid { display: none; } .dron__still { display: block; } .dron__chip, .dron__again { display: none; }
-  .dron .dron__cap, .dron::before { opacity: 1; transform: none; }
-}
+
+/* Portada regional: video a la derecha. Primero la toma aérea de la sede (8 s), luego el institucional en silencio con botón de sonido. */
+.hero--vid .hero__grid { grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); }
+.hvid { position: relative; aspect-ratio: 16 / 9; border-radius: 22px; overflow: hidden; background: #0d0f14; box-shadow: 0 30px 80px rgba(0,0,0,.45); }
+.hvid .vid__frame { position: absolute; inset: 0; background: #0d0f14; }
+.hvid video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity .9s ease; }
+.hvid__inst { opacity: 0; }
+.hvid.inst .hvid__inst { opacity: 1; } .hvid.inst .hvid__dron { opacity: 0; }
+.hvid.snd .hvid__inst { object-fit: contain; background: #000; }
+.hvid__chip { position: absolute; z-index: 2; left: 14px; top: 14px; padding: 7px 12px; border-radius: 999px; background: rgba(10,12,18,.55);
+  backdrop-filter: blur(6px); color: #fff; font-size: .75rem; letter-spacing: .04em; transition: opacity .6s ease; }
+.hvid.inst .hvid__chip { opacity: 0; }
+.hvid__snd { position: absolute; z-index: 3; right: 14px; bottom: 14px; display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px 10px 12px;
+  border: 0; border-radius: 999px; background: var(--red); color: #fff; font: 700 .85rem var(--font-body); cursor: pointer;
+  box-shadow: 0 0 0 0 rgba(232,56,73,.6); animation: vidPulse 2.2s infinite; transition: transform .25s cubic-bezier(.34,1.56,.64,1), opacity .4s; }
+.hvid__snd svg { width: 20px; height: 20px; }
+.hvid__snd:hover { transform: scale(1.06); }
+.hvid.snd .hvid__snd { opacity: 0; pointer-events: none; }
+.hero__media:has(.hvid.mini) { transform: none !important; }
+.hvid.mini .vid__frame video { object-fit: contain; background: #000; }
+@media (max-width: 900px) { .hero--vid .hero__grid { grid-template-columns: 1fr; } .hero--vid .hero__media { max-width: 640px; } }
+@media (prefers-reduced-motion: reduce) { .hvid__snd { animation: none; } }
+.hero--vid .hero__tag { bottom: -38px; }
+@media (max-width: 900px) { .hero--vid .hero__media { margin-bottom: 30px; } }
+.hero--vid .hero__media.tilt8 { transform: none; }
+.hvid:not(.snd) .vid__frame { cursor: pointer; }

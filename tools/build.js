@@ -341,7 +341,7 @@ function home() {
   }) + header(p, null) + `
 <main>
 <!-- 1 · Hero: ¿es para mí? -->
-<section class="hero">
+<section class="hero hero--vid">
   <svg class="hero__arc" viewBox="0 0 1600 800" aria-hidden="true"><path d="M60 780 C 380 120, 1220 120, 1540 780"/></svg>
   <div class="wrap hero__grid">
     <div class="hero__copy">
@@ -359,7 +359,16 @@ function home() {
       </div>
     </div>
     <div class="hero__media">
-      <div class="hero__photo"><img src="assets/img/hero.webp" alt="Equipo de The People Company en una operación regional" width="900" height="1125" fetchpriority="high"></div>
+      <div class="hvid" id="video">
+        <div class="vid__frame">
+          <video class="hvid__dron" src="assets/video/gt-dron.mp4" poster="assets/video/gt-dron-inicio.jpg" muted playsinline autoplay preload="auto" aria-hidden="true"></video>
+          <video class="hvid__inst" src="assets/video/institucional.mp4" poster="assets/video/institucional-poster.jpg" muted playsinline preload="none" title="Video institucional de The People Company"></video>
+          <span class="hvid__chip">Sede central · Ciudad de Guatemala</span>
+          <button class="hvid__snd" type="button" aria-label="Activar el sonido del video institucional"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg><span>Activar sonido</span></button>
+          <button class="vid__x" type="button" aria-label="Cerrar video">&times;</button>
+          <button class="vid__up" type="button" aria-label="Volver al video">&#8593;</button>
+        </div>
+      </div>
       <div class="hero__tag"><i>${ICON.check}</i><span><b>Un reporte regional</b><br>con la planilla de todos sus países</span></div>
     </div>
   </div>
@@ -367,18 +376,6 @@ function home() {
 <script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'Organization', '@id': DOMAIN + '/#org', name: 'The People Company', url: DOMAIN + '/', logo: DOMAIN + '/assets/img/logo-rojo.png', email: 'contactanos@thepeoplecompany.net', sameAs: ['https://www.linkedin.com/company/thepeoplecompanylatam/', 'https://www.facebook.com/THEPEOPLECO/', 'https://www.instagram.com/thepeoplecompanylatam/'], areaServed: COUNTRIES.map(c => ({ '@type': 'Country', name: c.name })), subOrganization: COUNTRIES.map(c => ({ '@id': DOMAIN + '/' + c.code + '/#local' })) })}</script>
 ${countriesStrip(p)}
 
-<!-- 1b · Toma aérea: la sede central -->
-<section class="dron" id="sede" aria-label="Vista aérea de la sede central de The People Company en Ciudad de Guatemala">
-  <video class="dron__vid" src="assets/video/gt-dron.mp4" poster="assets/video/gt-dron-inicio.jpg" muted playsinline preload="metadata" aria-hidden="true"></video>
-  <img class="dron__still" src="assets/video/gt-dron-final.jpg" alt="Equipo de The People Company frente a su sede central en Ciudad de Guatemala" loading="lazy" width="1600" height="900">
-  <span class="dron__chip">Vista aérea · Ciudad de Guatemala</span>
-  <div class="dron__cap">
-    <p class="eyebrow">Sede central · Zona 13, Ciudad de Guatemala</p>
-    <h2>Desde aquí coordinamos <span class="red">8 países.</span></h2>
-    <p>Un equipo real, una oficina propia y una operación que responde por usted en toda la región.</p>
-  </div>
-  <button class="dron__again" type="button" aria-label="Ver de nuevo la toma aérea">&#8635; Ver de nuevo</button>
-</section>
 
 <!-- 2 · Problema: ¿me entienden? -->
 <section class="band">
@@ -487,26 +484,6 @@ ${globeSection()}
   </div>
 </section>
 
-<section class="band vidsec" id="video">
-  <div class="wrap">
-    <div class="sec-head">
-      <h2>Conozca <span class="red">TPC.</span></h2>
-      <p>Así trabajamos todos los días con nuestros clientes.</p>
-    </div>
-    <div class="vid reveal">
-      <div class="vid__frame">
-        <video src="assets/video/institucional.mp4" poster="assets/video/institucional-poster.jpg" controls playsinline preload="none"></video>
-        <button class="vid__x" type="button" aria-label="Cerrar video">&times;</button>
-        <button class="vid__up" type="button" aria-label="Volver al video">&#8593;</button>
-      </div>
-      <button class="vid__play" type="button" aria-label="Reproducir video institucional">
-        <img src="assets/video/institucional-poster.jpg" alt="" width="1280" height="720" loading="lazy">
-        <span class="vid__btn"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span>
-        <span class="vid__label">Video institucional · 4:25</span>
-      </button>
-    </div>
-  </div>
-</section>
 
 <!-- 6 · Quiénes somos: ¿confío? -->
 <section class="band band--mist" id="nosotros">
