@@ -211,7 +211,7 @@ module.exports = function (ctx) {
     }) + header(p, c.code, 'country') + `
 <main>
 <section class="chero chero--sell" style="--ribbon:${ribbon(c.code)}">
-  <div class="chero__bg" data-parallax><img src="${img(p, c, 'equipo')}" alt="Equipo de The People Company en ${c.name}" width="1600" height="1067" fetchpriority="high"></div>
+  <div class="chero__bg" data-parallax><img src="${img(p, c, 'equipo')}" alt="Equipo de The People Company en ${c.name}" width="1600" height="1067" fetchpriority="high">${L.heroVideo ? `<video class="chero__vid" src="${p}${L.heroVideo}" poster="${L.heroPoster ? p + L.heroPoster : img(p, c, 'equipo')}" muted playsinline autoplay preload="metadata" aria-hidden="true"></video>` : ''}</div>
   <div class="wrap sell">
     <div class="sell__copy">
       <p class="chero__flag">${flag(c.code)}<span>TPC ${c.name} · ${c.tag}</span></p>

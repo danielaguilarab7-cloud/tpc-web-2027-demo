@@ -27,3 +27,8 @@
 @keyframes vidMini { from { opacity: 0; transform: translateY(24px) scale(.9); } }
 @media (prefers-reduced-motion: reduce) { .vid__btn, .vid.mini .vid__frame { animation: none; } }
 @media (max-width: 600px) { .vid.mini .vid__frame { left: 12px; bottom: 84px; } }
+
+/* Portada del país con video de fondo (toma tipo dron). Termina en el último cuadro y se queda ahí. */
+.chero__bg { position: absolute; }
+.chero__vid { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+@media (prefers-reduced-motion: reduce) { .chero__vid { display: none; } }
