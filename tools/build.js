@@ -27,10 +27,27 @@ const COUNTRIES = [
     phones: [['San José', '+506 2505-5442']],
     ss: 'CCSS', ssLong: 'Caja Costarricense de Seguro Social', extra: 'póliza de riesgos del trabajo (INS)',
     perks: 'Aguinaldo, vacaciones, cesantía y preaviso según el Código de Trabajo.' },
-  { code: 'pa', iso: 'PA', name: 'Panamá', de: 'de Panamá', city: 'Ciudad de Panamá', tag: 'Oficina propia',
+  // Panamá: datos reales del levantamiento (Jessica Ramírez, Gerente País, 9-dic-2026).
+  { code: 'pa', iso: 'PA', name: 'Panamá', de: 'de Panamá', city: 'Ciudad de Panamá', tag: 'Equipo local',
     phones: [['Ciudad de Panamá', '+507 6231-6901']],
-    ss: 'CSS', ssLong: 'Caja de Seguro Social', extra: 'seguro educativo',
-    perks: 'Décimo tercer mes, vacaciones, prima de antigüedad según el Código de Trabajo.' },
+    ss: 'CSS', ssLong: 'Caja de Seguro Social', extra: 'DGI y Municipio',
+    perks: 'Décimo tercer mes en tres partidas (abril, agosto y diciembre) y vacaciones según el Código de Trabajo.',
+    local: {
+      wa: '50762316901',
+      resp: '2 días hábiles', respShort: '2 días', absence: '72 h',
+      noOffice: true, coverage: 'Todo Panamá (zonas de difícil acceso, a evaluar)', hours: 'Lunes a viernes · 8:00 a 17:00',
+      noSvc: ['sanitizacion'],
+      title: 'Planilla y contratación de colaboradores en Panamá · The People Company',
+      desc: 'Servicio de planilla y contratación de colaboradores en Panamá: CSS, DGI y Municipio al día, con paz y salvo. Equipo en Ciudad de Panamá. Propuesta en 2 días hábiles.',
+      lead: 'Planilla y contratación de colaboradores, con paz y salvo de CSS, DGI y Municipio.',
+      ticks: ['Paz y salvo de CSS, DGI y Municipio', 'Ideal si aún no tiene área de RR. HH.', 'Un asesor en Ciudad de Panamá'],
+      vsYes: 'CSS, DGI y Municipio calculados y reportados',
+      pitch: { planilla: 'Cálculo, pago y paz y salvo ante CSS, DGI y Municipio.' },
+      promise: [['2 días', 'hábiles para su propuesta'], ['72 h', 'para cubrir una ausencia'], ['60 días', 'de garantía en reclutamiento'], ['1', 'asesor fijo en Ciudad de Panamá']],
+      recruitGuarantee: '60 días',
+      planillaFaq: [['¿Cómo se paga el décimo tercer mes en Panamá?', 'En tres partidas al año: abril, agosto y diciembre. Lo calculamos y lo incluimos en la planilla de cada periodo.'],
+        ['¿Qué reportes recibo?', 'Planilla, facturación y, cuando aplica, cálculo de liquidación, vacaciones y décimo, más los paz y salvo de CSS, DGI y Municipio.']],
+    } },
   { code: 'co', iso: 'CO', name: 'Colombia', de: 'de Colombia', city: 'Bogotá y Cali', tag: '2 oficinas',
     phones: [['Bogotá', '+57 601 805 9818'], ['Cali', '+57 602 345 1343']],
     ss: 'PILA', ssLong: 'Planilla Integrada de Liquidación de Aportes (EPS, pensión, ARL y caja de compensación)', extra: 'cajas de compensación',
@@ -193,14 +210,15 @@ function servicesSection(prefix, countryName) {
 }
 
 function formSection(preselect, svcName) {
-  const opts = ['Administración de planilla y payroll', 'Conserjería y limpieza', 'Merchandising y promotoría', 'Outsourcing / BPO', 'Facility management', 'Reclutamiento y selección', 'Sanitización y desinfección'].concat(preselect === 'gt' ? ['Control de plagas', 'Odorcontrol y control de olores'] : [], ['Varios servicios']);
+  const L = (COUNTRIES.find(c => c.code === preselect) || {}).local || {};
+  const opts = ['Administración de planilla y payroll', 'Conserjería y limpieza', 'Merchandising y promotoría', 'Outsourcing / BPO', 'Facility management', 'Reclutamiento y selección'].concat((L.noSvc || []).includes('sanitizacion') ? [] : ['Sanitización y desinfección'], preselect === 'gt' ? ['Control de plagas', 'Odorcontrol y control de olores'] : [], ['Varios servicios']);
   return `
 <!-- 10 · Cierre: una sola acción + qué pasa después -->
 <section class="band band--ink" id="contacto">
   <div class="wrap close">
     <div>
       <p class="eyebrow">Solicitar propuesta</p>
-      <h2>Cuéntenos dónde opera. <span class="red">Le respondemos en un día hábil.</span></h2>
+      <h2>Cuéntenos dónde opera. <span class="red">Le respondemos en ${L.resp || 'un día hábil'}.</span></h2>
       <ol class="next-steps">
         <li><i>1</i><div><b>Llene el formulario</b><span>Dos minutos. Marque los países donde tiene operación.</span></div></li>
         <li><i>2</i><div><b>Le llama un asesor</b><span>De su país, para entender posiciones, volumen y fechas.</span></div></li>
@@ -229,7 +247,8 @@ function formSection(preselect, svcName) {
 </section>`;
 }
 
-function footer(prefix) {
+function footer(prefix, code) {
+  const lw = ((COUNTRIES.find(c => c.code === code) || {}).local || {}).wa;
   const offices = COUNTRIES.flatMap(c => c.phones.map(([city, ph]) => `<li><b>${c.name}${c.phones.length > 1 ? ' · ' + city : ''}</b><span>${ph}</span></li>`)).join('');
   return `
 <footer class="footer">
@@ -255,7 +274,7 @@ function footer(prefix) {
     </div>
   </div>
 </footer>
-<a class="wa" href="${WA}" target="_blank" rel="noopener" aria-label="Escribir por WhatsApp">${ICON.wa}</a>
+<a class="wa" href="${lw ? 'https://wa.me/' + lw : WA}" target="_blank" rel="noopener" aria-label="Escribir por WhatsApp">${ICON.wa}</a>
 <script src="${prefix}assets/js/site.js"></script>
 <script src="${prefix}assets/js/v7.js"></script>
 </body>

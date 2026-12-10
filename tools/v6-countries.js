@@ -61,7 +61,7 @@ const SVC = [
     inc: c => ['Cálculo de salarios, horas extra y descuentos', `Cuotas y reportes al ${c.ss}`, 'Boletas de pago digitales para cada colaborador', 'Reporte mensual para Finanzas', 'Consolidado regional si opera en más países'],
     faq: c => [[`¿Qué pasa si ya tengo mi planilla en otro sistema?`, 'Migramos la información que necesitamos y corremos un mes en paralelo para comparar antes del cambio.'],
       [`¿Se encargan del ${c.ss}?`, `Sí. Calculamos las cuotas del ${c.ss} (${c.ssLong}) y las presentamos en las fechas que marca la ley ${c.de}.`],
-      [`¿Puedo empezar solo con ${c.name}?`, `Sí. Inicia en ${c.name} y suma otros países al mismo contrato cuando los necesite.`]] },
+      [`¿Puedo empezar solo con ${c.name}?`, `Sí. Inicia en ${c.name} y suma otros países al mismo contrato cuando los necesite.`]].concat((c.local || {}).planillaFaq || []) },
   { id: 'limpieza', name: 'Conserjería y limpieza profesional', short: 'Limpieza', img: 'svc-limpieza', icon: 'shield',
     h1: c => `Limpieza profesional en ${c.name}. <span class="red">Siempre cubierta.</span>`,
     intro: c => `Personal de limpieza capacitado, supervisado y con insumos incluidos para oficinas, plantas, bodegas y comercios en ${c.name}.`,
@@ -93,7 +93,7 @@ const SVC = [
   { id: 'reclutamiento', name: 'Reclutamiento y selección', short: 'Reclutamiento', icon: 'search',
     h1: c => `Reclutamiento en ${c.name}. <span class="red">La persona correcta.</span>`,
     intro: c => `Búsqueda, filtro y contratación de personal operativo y administrativo en ${c.name}, con pruebas y verificación de referencias.`,
-    inc: c => ['Perfil del puesto definido con usted', 'Búsqueda activa y publicación', 'Entrevistas y pruebas', 'Verificación de referencias', 'Garantía de reemplazo (condiciones en la propuesta)'],
+    inc: c => ['Perfil del puesto definido con usted', 'Búsqueda activa y publicación', 'Entrevistas y pruebas', 'Verificación de referencias', (c.local || {}).recruitGuarantee ? `Garantía de reemplazo de ${c.local.recruitGuarantee}` : 'Garantía de reemplazo (condiciones en la propuesta)'],
     faq: c => [['¿Qué tipo de puestos cubren?', 'Personal operativo y administrativo.'],
       ['¿Cuánto tarda una búsqueda?', 'Depende del perfil. Le damos una fecha estimada al definir el puesto.'],
       ['¿Y si la persona no funciona?', 'Aplicamos la garantía de reemplazo acordada en la propuesta.']] },
@@ -120,8 +120,8 @@ const SVC = [
       ['¿Se combina con limpieza?', 'Sí. Puede sumarlo al mismo contrato de limpieza.']] },
 ];
 
-const svcFor = c => SVC.filter(s => !s.only || s.only.includes(c.code));
-const offers = (c, s) => !s.only || s.only.includes(c.code);
+const offers = (c, s) => (!s.only || s.only.includes(c.code)) && !((c.local || {}).noSvc || []).includes(s.id);
+const svcFor = c => SVC.filter(s => offers(c, s));
 
 module.exports = function (ctx) {
   const { COUNTRIES, DOMAIN, ICON, CLIENTS, WA, head, header, formSection, footer } = ctx;
@@ -162,14 +162,15 @@ module.exports = function (ctx) {
     </div>`;
 
   const officeCard = (p, c) => {
+    const L = c.local || {};
     const mapsQ = encodeURIComponent('The People Company ' + c.city.split(' y ')[0] + ' ' + c.name);
     return `
       <div class="gbp">
         <div class="gbp__head"><img src="${p}assets/img/logo-rojo.png" alt="" width="54" height="54"><div><b>The People Company ${c.name}</b><span>Empresa de outsourcing · ${c.city}</span></div></div>
-        <div class="gbp__row">${ICON.pin}<span>${c.city}, ${c.name}<br><small style="color:var(--grey)">Dirección exacta: PENDIENTE (tomar de la ficha de Google)</small></span></div>
+        <div class="gbp__row">${ICON.pin}<span>${L.noOffice ? `Atendemos en sus instalaciones<br><small style="color:var(--grey)">${L.coverage}</small>` : `${c.city}, ${c.name}<br><small style="color:var(--grey)">Dirección exacta: PENDIENTE (tomar de la ficha de Google)</small>`}</span></div>
         ${c.phones.map(([city, ph]) => `<div class="gbp__row">${ICON.phone}<span>${c.phones.length > 1 ? city + ': ' : ''}<a href="tel:${tel(ph)}">${ph}</a></span></div>`).join('')}
-        <div class="gbp__row">${ICON.clock}<span>Lunes a viernes · horario PENDIENTE</span></div>
-        <a class="btn btn--ghost" style="color:var(--ink)" href="https://www.google.com/maps/search/?api=1&query=${mapsQ}" target="_blank" rel="noopener">Ver en Google Maps</a>
+        <div class="gbp__row">${ICON.clock}<span>${L.hours || 'Lunes a viernes · horario PENDIENTE'}</span></div>
+        ${L.noOffice ? `<a class="btn btn--ghost" style="color:var(--ink)" href="${waFor(c)}" target="_blank" rel="noopener">${ICON.wa} Escribir al equipo</a>` : `<a class="btn btn--ghost" style="color:var(--ink)" href="https://www.google.com/maps/search/?api=1&query=${mapsQ}" target="_blank" rel="noopener">Ver en Google Maps</a>`}
       </div>`;
   };
 
@@ -183,25 +184,27 @@ module.exports = function (ctx) {
     reclutamiento: 'La persona correcta, con garantía de reemplazo.',
     sanitizacion: 'Desinfección con protocolo y constancia.',
   };
-  const waFor = c => `${WA}?text=${encodeURIComponent('Hola, quiero una propuesta de TPC en ' + c.name + '.')}`;
+  const waFor = c => `${(c.local || {}).wa ? 'https://wa.me/' + c.local.wa : WA}?text=${encodeURIComponent('Hola, quiero una propuesta de TPC en ' + c.name + '.')}`;
   const svcOpts = c => svcFor(c).map(s => `<option>${s.name}</option>`).join('') + '<option>Varios servicios</option>';
 
   function countryPage(c) {
-    const p = '../', id = IDENT[c.code], city = c.city.split(' y ')[0];
+    const p = '../', id = IDENT[c.code], city = c.city.split(' y ')[0], L = c.local || {};
+    const resp = L.resp || '1 día hábil';
+    const pitch = sid => (L.pitch || {})[sid] || PITCH[sid];
     const others = COUNTRIES.filter(o => o.code !== c.code);
     const ld = {
       '@context': 'https://schema.org', '@type': 'EmploymentAgency', '@id': `${DOMAIN}/${c.code}/#local`,
       name: 'The People Company ' + c.name, url: `${DOMAIN}/${c.code}/`, telephone: c.phones[0][1],
       image: `${DOMAIN}/assets/img/paises/${c.code}-equipo.webp`, logo: `${DOMAIN}/assets/img/logo-rojo.png`,
       areaServed: { '@type': 'Country', name: c.name },
-      address: { '@type': 'PostalAddress', addressLocality: city, addressCountry: c.iso },
+      ...(L.noOffice ? {} : { address: { '@type': 'PostalAddress', addressLocality: city, addressCountry: c.iso } }),
       knowsAbout: svcFor(c).map(s => s.name),
       parentOrganization: { '@id': DOMAIN + '/#org' },
     };
     const laws = [c.ss].concat(c.extra.split(/,| e | y /).map(x => x.trim()).filter(Boolean));
     return loc(c, head({
-      title: `Outsourcing y planilla en ${c.name} · The People Company`,
-      desc: `Outsourcing en ${c.name}: planilla, personal, limpieza y merchandising con oficina en ${city} y el ${c.ss} al día. Propuesta en 1 día hábil.`,
+      title: L.title || `Outsourcing y planilla en ${c.name} · The People Company`,
+      desc: L.desc || `Outsourcing en ${c.name}: planilla, personal, limpieza y merchandising con oficina en ${city} y el ${c.ss} al día. Propuesta en 1 día hábil.`,
       canonical: `${DOMAIN}/${c.code}/`, lang: 'es-' + c.iso, prefix: p, alternates: alternatesFor(''),
     }) + header(p, c.code, 'country') + `
 <main>
@@ -211,11 +214,9 @@ module.exports = function (ctx) {
     <div class="sell__copy">
       <p class="chero__flag">${flag(c.code)}<span>TPC ${c.name} · ${c.tag}</span></p>
       <h1>Su personal en ${c.name}, <span class="red">resuelto.</span></h1>
-      <p class="lead">Planilla, personal, limpieza y merchandising con equipo propio en ${city}.</p>
-      <ul class="sell__ticks">
-        <li>${ICON.check}${c.ss} y prestaciones al día</li>
-        <li>${ICON.check}Reemplazos sin que usted los busque</li>
-        <li>${ICON.check}Un asesor en ${city}</li>
+      <p class="lead">${L.lead || `Planilla, personal, limpieza y merchandising con equipo propio en ${city}.`}</p>
+      <ul class="sell__ticks">${(L.ticks || [`${c.ss} y prestaciones al día`, 'Reemplazos sin que usted los busque', `Un asesor en ${city}`]).map(t => `
+        <li>${ICON.check}${t}</li>`).join('')}
       </ul>
       <div class="hero__actions">
         <a class="btn btn--ghost" href="${waFor(c)}" target="_blank" rel="noopener">${ICON.wa} WhatsApp</a>
@@ -224,7 +225,7 @@ module.exports = function (ctx) {
     </div>
     <form class="qform" data-lead novalidate>
       <b class="qform__title">Reciba su propuesta</b>
-      <span class="qform__sub">${ICON.clock} Respuesta en 1 día hábil</span>
+      <span class="qform__sub">${ICON.clock} Respuesta en ${resp}</span>
       <label>Nombre<input name="nombre" autocomplete="name" required></label>
       <label>Empresa<input name="empresa" autocomplete="organization" required></label>
       <label>Teléfono o correo<input name="contacto" autocomplete="email" required></label>
@@ -257,7 +258,7 @@ module.exports = function (ctx) {
     <div class="intent">${svcFor(c).map((s, i) => `
       <a class="intent__card${s.img ? ' intent__card--img' : ''} reveal" href="${s.id}/index.html">
         ${s.img ? `<img src="${p}assets/img/${s.img}.webp" alt="" width="800" height="600" loading="lazy">` : `<span class="intent__icon">${ICON[s.icon]}</span>`}
-        <span class="intent__txt"><b>${s.short}</b><small>${PITCH[s.id]}</small></span>
+        <span class="intent__txt"><b>${s.short}</b><small>${pitch(s.id)}</small></span>
         <span class="intent__go">${ICON.arrow}</span>
       </a>`).join('')}
       <a class="intent__card intent__card--cta reveal" href="#contacto" style="--span:${(n => n % 4 ? 4 - n % 4 + 1 : 1)(svcFor(c).length + 1)};--span2:${svcFor(c).length % 2 ? 1 : 2}">
@@ -276,7 +277,7 @@ module.exports = function (ctx) {
       <div class="vs__col vs__col--no"><small>Sin TPC</small>
         <p>Multas por cuotas del ${c.ss} fuera de fecha</p><p>Buscar reemplazos cuando alguien falta</p><p>Un proveedor por cada servicio</p><p>Reportes que no cuadran</p></div>
       <div class="vs__col vs__col--yes"><small>Con TPC ${c.name}</small>
-        <p>${ICON.check}${c.ss} y prestaciones pagados a tiempo</p><p>${ICON.check}Reemplazo por nuestra cuenta</p><p>${ICON.check}Un contrato, una factura</p><p>${ICON.check}Un reporte mensual claro</p></div>
+        <p>${ICON.check}${L.vsYes || `${c.ss} y prestaciones pagados a tiempo`}</p><p>${ICON.check}Reemplazo por nuestra cuenta</p><p>${ICON.check}Un contrato, una factura</p><p>${ICON.check}Un reporte mensual claro</p></div>
     </div>
   </div>
 </section>
@@ -287,11 +288,8 @@ module.exports = function (ctx) {
       <h2>Lo que <span class="red">firmamos.</span></h2>
       <p>Compromisos medibles, no promesas.</p>
     </div>
-    <div class="promise">
-      <div class="reveal"><b>1 día</b><span>hábil para su propuesta</span></div>
-      <div class="reveal"><b>24 h</b><span>para cubrir una ausencia</span></div>
-      <div class="reveal"><b>100 %</b><span>de cuotas ${c.ss} a tiempo</span></div>
-      <div class="reveal"><b>1</b><span>asesor fijo en ${city}</span></div>
+    <div class="promise">${(L.promise || [['1 día', 'hábil para su propuesta'], ['24 h', 'para cubrir una ausencia'], ['100 %', `de cuotas ${c.ss} a tiempo`], ['1', `asesor fijo en ${city}`]]).map(([b, t]) => `
+      <div class="reveal"><b>${b}</b><span>${t}</span></div>`).join('')}
     </div>
     <div class="law reveal">
       <span class="law__lbl">La ley ${c.de}, resuelta</span>
@@ -307,7 +305,7 @@ module.exports = function (ctx) {
     <div class="sec-head"><h2>Empezar es <span class="red">simple.</span></h2></div>
     <ol class="steps3">
       <li class="reveal"><i>1</i><b>Nos cuenta qué necesita</b><span>Formulario, llamada o WhatsApp.</span></li>
-      <li class="reveal"><i>2</i><b>Recibe su propuesta</b><span>En 1 día hábil, con precio claro.</span></li>
+      <li class="reveal"><i>2</i><b>Recibe su propuesta</b><span>En ${resp}, con precio claro.</span></li>
       <li class="reveal"><i>3</i><b>Arrancamos</b><span>Con equipo de ${c.name} desde el día uno.</span></li>
     </ol>
   </div>
@@ -321,7 +319,7 @@ module.exports = function (ctx) {
     </figure>
     <div>
       <p class="eyebrow">${id.hello}</p>
-      <h2>Equipo de aquí, <span class="red">oficina en ${city}.</span></h2>
+      <h2>Equipo de aquí, <span class="red">${L.noOffice ? `en ${city}.` : `oficina en ${city}.`}</span></h2>
       <p class="local__facts">${id.facts.map(([b, sm]) => `<span><b>${b}</b> ${sm}</span>`).join('')}</p>
       ${officeCard(p, c)}
     </div>
@@ -337,7 +335,7 @@ module.exports = function (ctx) {
 ${formSection(c.code)}
 <div class="mbar"><a class="btn" href="#contacto">Cotizar</a><a class="btn btn--wa" href="${waFor(c)}" target="_blank" rel="noopener">${ICON.wa} WhatsApp</a></div>
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
-</main>` + footer(p));
+</main>` + footer(p, c.code));
   }
 
   function servicePage(c, s) {
@@ -407,7 +405,7 @@ ${heroBlock(p, c,
 ${formSection(c.code, s.name)}
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
 <script type="application/ld+json">${JSON.stringify(faqLd)}</script>
-</main>` + footer(p));
+</main>` + footer(p, c.code));
   }
 
   return { countryPage, servicePage, flag, SVC, offers };
