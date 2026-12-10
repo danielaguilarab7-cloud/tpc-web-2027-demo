@@ -16,3 +16,23 @@
     up.addEventListener('click', function () { box.scrollIntoView({ behavior: 'smooth', block: 'center' }); });
   });
 })();
+
+/* Toma aérea de la sede: arranca al entrar en pantalla, una sola vez; al final aparece el mensaje. */
+(function () {
+  'use strict';
+  var box = document.querySelector('.dron'); if (!box) return;
+  var v = box.querySelector('.dron__vid'), again = box.querySelector('.dron__again');
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) { box.classList.add('fin'); return; }
+  var started = false;
+  var fin = function () { box.classList.add('fin'); };
+  v.addEventListener('timeupdate', function () { if (v.duration && v.currentTime > v.duration - 2.2) fin(); });
+  v.addEventListener('ended', fin);
+  var go = function () { started = true; v.play().catch(fin); };
+  if ('IntersectionObserver' in window) new IntersectionObserver(function (es) {
+    es.forEach(function (e) {
+      if (e.isIntersecting && e.intersectionRatio > .45) { if (!started) go(); else if (!v.ended && v.paused && !box.classList.contains('fin')) v.play(); }
+      else if (!v.paused) v.pause();
+    });
+  }, { threshold: [0, .45, 1] }).observe(box); else go();
+  again.addEventListener('click', function () { box.classList.remove('fin'); v.currentTime = 0; v.play(); });
+})();

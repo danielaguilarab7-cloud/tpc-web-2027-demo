@@ -10,8 +10,7 @@ const COUNTRIES = [
   { code: 'gt', iso: 'GT', name: 'Guatemala', de: 'de Guatemala', city: 'Ciudad de Guatemala', tag: 'Sede central',
     phones: [['Ciudad de Guatemala', '+502 2307-4700']],
     ss: 'IGSS', ssLong: 'Instituto Guatemalteco de Seguridad Social', extra: 'IRTRA e INTECAP',
-    perks: 'Bono 14, aguinaldo, vacaciones e indemnización según el Código de Trabajo.',
-    local: { heroVideo: 'assets/video/gt-dron.mp4', heroPoster: 'assets/video/gt-dron-inicio.jpg' } },
+    perks: 'Bono 14, aguinaldo, vacaciones e indemnización según el Código de Trabajo.' },
   { code: 'sv', iso: 'SV', name: 'El Salvador', de: 'de El Salvador', city: 'San Salvador', tag: 'Oficina propia',
     phones: [['San Salvador', '+503 2247-6800']],
     ss: 'ISSS', ssLong: 'Instituto Salvadoreño del Seguro Social', extra: 'AFP e INSAFORP',
@@ -367,6 +366,19 @@ function home() {
 </section>
 <script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'Organization', '@id': DOMAIN + '/#org', name: 'The People Company', url: DOMAIN + '/', logo: DOMAIN + '/assets/img/logo-rojo.png', email: 'contactanos@thepeoplecompany.net', sameAs: ['https://www.linkedin.com/company/thepeoplecompanylatam/', 'https://www.facebook.com/THEPEOPLECO/', 'https://www.instagram.com/thepeoplecompanylatam/'], areaServed: COUNTRIES.map(c => ({ '@type': 'Country', name: c.name })), subOrganization: COUNTRIES.map(c => ({ '@id': DOMAIN + '/' + c.code + '/#local' })) })}</script>
 ${countriesStrip(p)}
+
+<!-- 1b · Toma aérea: la sede central -->
+<section class="dron" id="sede" aria-label="Vista aérea de la sede central de The People Company en Ciudad de Guatemala">
+  <video class="dron__vid" src="assets/video/gt-dron.mp4" poster="assets/video/gt-dron-inicio.jpg" muted playsinline preload="metadata" aria-hidden="true"></video>
+  <img class="dron__still" src="assets/video/gt-dron-final.jpg" alt="Equipo de The People Company frente a su sede central en Ciudad de Guatemala" loading="lazy" width="1600" height="900">
+  <span class="dron__chip">Vista aérea · Ciudad de Guatemala</span>
+  <div class="dron__cap">
+    <p class="eyebrow">Sede central · Zona 13, Ciudad de Guatemala</p>
+    <h2>Desde aquí coordinamos <span class="red">8 países.</span></h2>
+    <p>Un equipo real, una oficina propia y una operación que responde por usted en toda la región.</p>
+  </div>
+  <button class="dron__again" type="button" aria-label="Ver de nuevo la toma aérea">&#8635; Ver de nuevo</button>
+</section>
 
 <!-- 2 · Problema: ¿me entienden? -->
 <section class="band">
