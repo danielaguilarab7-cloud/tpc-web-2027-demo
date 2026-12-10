@@ -342,6 +342,7 @@ function home() {
 <main>
 <!-- 1 · Hero: ¿es para mí? -->
 <section class="hero hero--vid">
+  <div class="hero__bg" aria-hidden="true"><video class="hero__bgvid" src="assets/video/gt-dron.mp4" poster="assets/video/gt-dron-inicio.jpg" muted playsinline preload="auto"></video></div>
   <svg class="hero__arc" viewBox="0 0 1600 800" aria-hidden="true"><path d="M60 780 C 380 120, 1220 120, 1540 780"/></svg>
   <div class="wrap hero__grid">
     <div class="hero__copy">
@@ -361,9 +362,8 @@ function home() {
     <div class="hero__media">
       <div class="hvid" id="video">
         <div class="vid__frame">
-          <video class="hvid__dron" src="assets/video/gt-dron.mp4" poster="assets/video/gt-dron-inicio.jpg" muted playsinline autoplay preload="auto" aria-hidden="true"></video>
-          <video class="hvid__inst" src="assets/video/institucional.mp4" poster="assets/video/institucional-poster.jpg" muted playsinline preload="none" title="Video institucional de The People Company"></video>
-          <span class="hvid__chip">Sede central · Ciudad de Guatemala</span>
+          <video class="hvid__inst" src="assets/video/institucional.mp4" poster="assets/video/institucional-poster.jpg" muted playsinline preload="metadata" title="Video institucional de The People Company"></video>
+          <span class="hvid__chip">Video institucional · 4:25</span>
           <button class="hvid__snd" type="button" aria-label="Activar el sonido del video institucional"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg><span>Activar sonido</span></button>
           <button class="vid__x" type="button" aria-label="Cerrar video">&times;</button>
           <button class="vid__up" type="button" aria-label="Volver al video">&#8593;</button>

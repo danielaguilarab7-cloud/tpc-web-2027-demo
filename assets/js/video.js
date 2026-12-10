@@ -18,27 +18,27 @@
 })();
 
 
-/* Portada regional: toma aérea (8 s) → video institucional en silencio. Con "Activar sonido" vuelve al inicio con audio;
-   si está sonando y el usuario baja, se minimiza en la esquina como el reproductor de abajo. */
+/* Portada regional: de fondo la toma aérea (arranca al irse la pantalla de carga, una vez, queda en el último cuadro).
+   A la derecha el institucional en silencio; con "Activar sonido" vuelve al inicio con audio y, si está sonando y el usuario baja, se minimiza. */
 (function () {
   'use strict';
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var bg = document.querySelector('.hero__bgvid');
+  if (bg) {
+    var started = false, doc = document.documentElement;
+    var go = function () { if (started) return; started = true; bg.classList.add('on');
+      if (reduce) { bg.addEventListener('loadedmetadata', function () { bg.currentTime = bg.duration - .05; }); bg.preload = 'auto'; return; }
+      bg.play().catch(function () {}); };
+    if (doc.classList.contains('hero-go')) go();
+    else { new MutationObserver(function (m, o) { if (doc.classList.contains('hero-go')) { o.disconnect(); go(); } }).observe(doc, { attributes: true, attributeFilter: ['class'] });
+      setTimeout(go, 6000); }
+  }
   var box = document.querySelector('.hvid'); if (!box) return;
-  var dron = box.querySelector('.hvid__dron'), inst = box.querySelector('.hvid__inst'), snd = box.querySelector('.hvid__snd');
+  var inst = box.querySelector('.hvid__inst'), snd = box.querySelector('.hvid__snd');
   var x = box.querySelector('.vid__x'), up = box.querySelector('.vid__up');
   var visible = true, closed = false;
-  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var toInst = function () {
-    if (box.classList.contains('inst')) return;
-    box.classList.add('inst'); inst.preload = 'auto';
-    if (!reduce) inst.play().catch(function () {});
-  };
-  dron.addEventListener('ended', toInst);
-  dron.addEventListener('error', toInst);
-  if (reduce) { dron.pause(); setTimeout(toInst, 0); }
-  // por si el navegador bloquea el autoplay: pasar al institucional igual
-  setTimeout(function () { if (dron.paused && dron.currentTime === 0) toInst(); }, 2500);
   var on = function (e) { if (e) e.stopPropagation(); if (box.classList.contains('snd')) return;
-    toInst(); dron.pause(); box.classList.add('snd'); closed = false;
+    box.classList.add('snd'); closed = false;
     inst.muted = false; inst.currentTime = 0; inst.controls = true; inst.play();
   };
   snd.addEventListener('click', on);
@@ -49,8 +49,8 @@
   if ('IntersectionObserver' in window) new IntersectionObserver(function (es) {
     es.forEach(function (e) {
       visible = e.intersectionRatio > .35;
-      // en silencio: se pausa fuera de pantalla y sigue al volver
-      if (!box.classList.contains('snd') && box.classList.contains('inst')) { if (visible) inst.play().catch(function () {}); else inst.pause(); }
+      // en silencio: corre mientras se ve y se pausa fuera de pantalla
+      if (!box.classList.contains('snd') && !reduce) { if (visible) inst.play().catch(function () {}); else inst.pause(); }
       sync();
     });
   }, { threshold: [0, .35, 1] }).observe(box);
