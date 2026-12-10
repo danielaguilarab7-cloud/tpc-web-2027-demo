@@ -131,6 +131,7 @@ ${alternates}
 <link rel="stylesheet" href="${prefix}assets/css/v6.css">
 <link rel="stylesheet" href="${prefix}assets/css/v7.css">
 <link rel="stylesheet" href="${prefix}assets/css/v8.css">
+<link rel="stylesheet" href="${prefix}assets/css/video.css">
 <script>try{if(sessionStorage.getItem("tpcLoaded"))document.documentElement.classList.add("seen")}catch(e){}</script>
 </head>
 <body>`;
@@ -285,6 +286,7 @@ function footer(prefix, code) {
 <script src="${prefix}assets/js/site.js"></script>
 <script src="${prefix}assets/js/v7.js"></script>
 <script src="${prefix}assets/js/v8.js"></script>
+<script src="${prefix}assets/js/video.js"></script>
 </body>
 </html>`;
 }
@@ -468,6 +470,27 @@ ${globeSection()}
       <div class="step reveal"><div class="step__n">02</div><h3>Propuesta</h3><p>Una propuesta por país y una vista consolidada, en un solo documento.</p></div>
       <div class="step reveal"><div class="step__n">03</div><h3>Transición</h3><p>Recibimos al personal y la planilla sin frenar su operación, país por país o todos a la vez.</p></div>
       <div class="step reveal"><div class="step__n">04</div><h3>Operación</h3><p>Supervisión local, reemplazos y un reporte regional cada mes.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band vidsec" id="video">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Conozca <span class="red">TPC.</span></h2>
+      <p>Así trabajamos todos los días con nuestros clientes.</p>
+    </div>
+    <div class="vid reveal">
+      <div class="vid__frame">
+        <video src="assets/video/institucional.mp4" poster="assets/video/institucional-poster.jpg" controls playsinline preload="none"></video>
+        <button class="vid__x" type="button" aria-label="Cerrar video">&times;</button>
+        <button class="vid__up" type="button" aria-label="Volver al video">&#8593;</button>
+      </div>
+      <button class="vid__play" type="button" aria-label="Reproducir video institucional">
+        <img src="assets/video/institucional-poster.jpg" alt="" width="1280" height="720" loading="lazy">
+        <span class="vid__btn"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span>
+        <span class="vid__label">Video institucional · 4:25</span>
+      </button>
     </div>
   </div>
 </section>

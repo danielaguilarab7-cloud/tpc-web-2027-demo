@@ -29,6 +29,7 @@
 <link rel="stylesheet" href="assets/css/v6.css">
 <link rel="stylesheet" href="assets/css/v7.css">
 <link rel="stylesheet" href="assets/css/v8.css">
+<link rel="stylesheet" href="assets/css/video.css">
 <script>try{if(sessionStorage.getItem("tpcLoaded"))document.documentElement.classList.add("seen")}catch(e){}</script>
 </head>
 <body>
@@ -296,6 +297,27 @@
   </div>
 </section>
 
+<section class="band vidsec" id="video">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Conozca <span class="red">TPC.</span></h2>
+      <p>Así trabajamos todos los días con nuestros clientes.</p>
+    </div>
+    <div class="vid reveal">
+      <div class="vid__frame">
+        <video src="assets/video/institucional.mp4" poster="assets/video/institucional-poster.jpg" controls playsinline preload="none"></video>
+        <button class="vid__x" type="button" aria-label="Cerrar video">&times;</button>
+        <button class="vid__up" type="button" aria-label="Volver al video">&#8593;</button>
+      </div>
+      <button class="vid__play" type="button" aria-label="Reproducir video institucional">
+        <img src="assets/video/institucional-poster.jpg" alt="" width="1280" height="720" loading="lazy">
+        <span class="vid__btn"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span>
+        <span class="vid__label">Video institucional · 4:25</span>
+      </button>
+    </div>
+  </div>
+</section>
+
 <!-- 6 · Quiénes somos: ¿confío? -->
 <section class="band band--mist" id="nosotros">
   <div class="wrap about">
@@ -387,5 +409,6 @@
 <script src="assets/js/site.js"></script>
 <script src="assets/js/v7.js"></script>
 <script src="assets/js/v8.js"></script>
+<script src="assets/js/video.js"></script>
 </body>
 </html>

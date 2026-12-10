@@ -183,6 +183,8 @@ module.exports = function (ctx) {
     facility: 'Sus instalaciones con un solo responsable.',
     reclutamiento: 'La persona correcta, con garantía de reemplazo.',
     sanitizacion: 'Desinfección con protocolo y constancia.',
+    'control-plagas': 'Monitoreo y control con reporte de cada visita.',
+    'control-olores': 'Ambientes frescos con equipos y recargas incluidos.',
   };
   const waFor = c => `${(c.local || {}).wa ? 'https://wa.me/' + c.local.wa : WA}?text=${encodeURIComponent('Hola, quiero una propuesta de TPC en ' + c.name + '.')}`;
   const svcOpts = c => svcFor(c).map(s => `<option>${s.name}</option>`).join('') + '<option>Varios servicios</option>';
@@ -249,6 +251,27 @@ module.exports = function (ctx) {
   </div>
 </section>
 
+${c.code === 'gt' ? `<section class="band vidsec" id="video">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Conozca <span class="red">TPC.</span></h2>
+      <p>Así trabajamos todos los días con nuestros clientes.</p>
+    </div>
+    <div class="vid reveal">
+      <div class="vid__frame">
+        <video src="${p}assets/video/institucional.mp4" poster="${p}assets/video/institucional-poster.jpg" controls playsinline preload="none"></video>
+        <button class="vid__x" type="button" aria-label="Cerrar video">&times;</button>
+        <button class="vid__up" type="button" aria-label="Volver al video">&#8593;</button>
+      </div>
+      <button class="vid__play" type="button" aria-label="Reproducir video institucional">
+        <img src="${p}assets/video/institucional-poster.jpg" alt="" width="1280" height="720" loading="lazy">
+        <span class="vid__btn"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span>
+        <span class="vid__label">Video institucional · 4:25</span>
+      </button>
+    </div>
+  </div>
+</section>
+` : ''}
 <section class="band" id="servicios">
   <div class="wrap">
     <div class="sec-head">
