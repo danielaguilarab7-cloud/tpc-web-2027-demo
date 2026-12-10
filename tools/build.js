@@ -55,7 +55,13 @@ const COUNTRIES = [
   { code: 'do', iso: 'DO', name: 'República Dominicana', de: 'de República Dominicana', city: 'Santo Domingo', tag: 'Oficina propia',
     phones: [['Santo Domingo', '+1 809 865-6062']],
     ss: 'TSS', ssLong: 'Tesorería de la Seguridad Social (SFS, AFP y SRL)', extra: 'INFOTEP',
-    perks: 'Salario de Navidad, vacaciones y participación en beneficios según el Código de Trabajo.' },
+    perks: 'Salario de Navidad, vacaciones y participación en beneficios según el Código de Trabajo.',
+    local: { wa: '18098656062', hours: 'Lunes a viernes · 9:00 a 18:00',
+      address: 'Av. Winston Churchill, Torre Corporativa Blue Mall, piso 23, Santo Domingo',
+      street: 'Av. Winston Churchill, Torre Corporativa Blue Mall, piso 23',
+      coverage: 'Santo Domingo, Santiago de los Caballeros y Punta Cana',
+      noSvc: ['sanitizacion'],
+      ticks: ['Nómina con TSS e INFOTEP al día', 'Reemplazo de personal en 24 h', 'Oficina en Torre Blue Mall, Santo Domingo'] } },
 ];
 
 const SERVICES = [

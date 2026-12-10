@@ -163,11 +163,11 @@ module.exports = function (ctx) {
 
   const officeCard = (p, c) => {
     const L = c.local || {};
-    const mapsQ = encodeURIComponent('The People Company ' + c.city.split(' y ')[0] + ' ' + c.name);
+    const mapsQ = encodeURIComponent(L.address ? L.address.replace(/<[^>]+>/g, ' ') : 'The People Company ' + c.city.split(' y ')[0] + ' ' + c.name);
     return `
       <div class="gbp">
         <div class="gbp__head"><img src="${p}assets/img/logo-rojo.png" alt="" width="54" height="54"><div><b>The People Company ${c.name}</b><span>Empresa de outsourcing · ${c.city}</span></div></div>
-        <div class="gbp__row">${ICON.pin}<span>${L.noOffice ? `Atendemos en sus instalaciones<br><small style="color:var(--grey)">${L.coverage}</small>` : `${c.city}, ${c.name}<br><small style="color:var(--grey)">Dirección exacta: PENDIENTE (tomar de la ficha de Google)</small>`}</span></div>
+        <div class="gbp__row">${ICON.pin}<span>${L.noOffice ? `Atendemos en sus instalaciones<br><small style="color:var(--grey)">${L.coverage}</small>` : (L.address ? `${L.address}${L.coverage ? `<br><small style="color:var(--grey)">Cobertura: ${L.coverage}</small>` : ''}` : `${c.city}, ${c.name}<br><small style="color:var(--grey)">Dirección exacta: PENDIENTE (tomar de la ficha de Google)</small>`)}</span></div>
         ${c.phones.map(([city, ph]) => `<div class="gbp__row">${ICON.phone}<span>${c.phones.length > 1 ? city + ': ' : ''}<a href="tel:${tel(ph)}">${ph}</a></span></div>`).join('')}
         <div class="gbp__row">${ICON.clock}<span>${L.hours || 'Lunes a viernes · horario PENDIENTE'}</span></div>
         ${L.noOffice ? `<a class="btn btn--ghost" style="color:var(--ink)" href="${waFor(c)}" target="_blank" rel="noopener">${ICON.wa} Escribir al equipo</a>` : `<a class="btn btn--ghost" style="color:var(--ink)" href="https://www.google.com/maps/search/?api=1&query=${mapsQ}" target="_blank" rel="noopener">Ver en Google Maps</a>`}
@@ -197,7 +197,7 @@ module.exports = function (ctx) {
       name: 'The People Company ' + c.name, url: `${DOMAIN}/${c.code}/`, telephone: c.phones[0][1],
       image: `${DOMAIN}/assets/img/paises/${c.code}-equipo.webp`, logo: `${DOMAIN}/assets/img/logo-rojo.png`,
       areaServed: { '@type': 'Country', name: c.name },
-      ...(L.noOffice ? {} : { address: { '@type': 'PostalAddress', addressLocality: city, addressCountry: c.iso } }),
+      ...(L.noOffice ? {} : { address: { '@type': 'PostalAddress', ...(L.street ? { streetAddress: L.street } : {}), addressLocality: city, addressCountry: c.iso } }),
       knowsAbout: svcFor(c).map(s => s.name),
       parentOrganization: { '@id': DOMAIN + '/#org' },
     };
