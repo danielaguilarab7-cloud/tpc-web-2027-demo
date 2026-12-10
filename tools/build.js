@@ -124,6 +124,7 @@ ${alternates}
 <link rel="stylesheet" href="${prefix}assets/css/v5.css">
 <link rel="stylesheet" href="${prefix}assets/css/v6.css">
 <link rel="stylesheet" href="${prefix}assets/css/v7.css">
+<link rel="stylesheet" href="${prefix}assets/css/v8.css">
 <script>try{if(sessionStorage.getItem("tpcLoaded"))document.documentElement.classList.add("seen")}catch(e){}</script>
 </head>
 <body>`;
@@ -277,6 +278,7 @@ function footer(prefix, code) {
 <a class="wa" href="${lw ? 'https://wa.me/' + lw : WA}" target="_blank" rel="noopener" aria-label="Escribir por WhatsApp">${ICON.wa}</a>
 <script src="${prefix}assets/js/site.js"></script>
 <script src="${prefix}assets/js/v7.js"></script>
+<script src="${prefix}assets/js/v8.js"></script>
 </body>
 </html>`;
 }

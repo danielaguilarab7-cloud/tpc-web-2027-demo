@@ -178,8 +178,7 @@
     setText(-1, 'outro'); drawBase(); drawTop(0);
   }
 
-  fetch('assets/data/globe.json')
-    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+  (window.TPC_GLOBE ? Promise.resolve(window.TPC_GLOBE) : fetch('assets/data/globe.json').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }))
     .then(function (geo) {
       land = geo.land; borders = geo.borders;
       geo.tpc.features.forEach(function (f) { feats[String(f.id)] = f; });
