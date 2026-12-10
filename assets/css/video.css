@@ -67,3 +67,44 @@
               linear-gradient(0deg, rgba(16,13,13,.75) 0%, transparent 30%); }
 @media (max-width: 900px) { .hero__bg::after { background: rgba(16,13,13,.66); } }
 @media (prefers-reduced-motion: reduce) { .hero__bgvid { opacity: 1; transform: none; transition: none; } }
+
+/* Portada con recorrido al hacer scroll (solo escritorio, la activa video.js con html.scrub-on):
+   la portada se queda fija, el dron avanza con el scroll y los textos y el video aparecen encima por etapas. */
+.hero__hint { display: none; }
+.scrub-on .hero--scrub { height: 290vh; overflow: clip; }
+.scrub-on .hero--scrub .hero__stick { position: sticky; top: 0; height: 100vh; overflow: hidden; display: flex; align-items: center; }
+.scrub-on .hero--scrub .hero__grid { width: 100%; padding-block: 90px 40px; }
+.scrub-on .hero--scrub .hero__bg::after { opacity: calc(.45 + var(--p, 0) * 1.6); }
+.scrub-on .hero--scrub .hero__bgvid { opacity: 1; transform: scale(calc(1.08 - var(--p, 0) * .08)); transition: none; }
+.scrub-on .hero--scrub .hero__copy > *, .scrub-on .hero--scrub .hero__actions .btn, .scrub-on .hero--scrub .hero__tag { animation: none !important; }
+.scrub-on .hero--scrub .hero__copy > .lead, .scrub-on .hero--scrub .hero__actions, .scrub-on .hero--scrub .hero__proof, .scrub-on .hero--scrub .hero__media {
+  opacity: 0; transform: translateY(34px); transition: opacity .7s ease, transform .9s cubic-bezier(.2,.7,.2,1); }
+.scrub-on .hero--scrub .hero__media { transform: translateX(60px) scale(.94); }
+.scrub-on .hero--scrub.st1 .hero__copy > .lead,
+.scrub-on .hero--scrub.st2 .hero__actions,
+.scrub-on .hero--scrub.st3 .hero__media,
+.scrub-on .hero--scrub.st4 .hero__proof { opacity: 1; transform: none; }
+.scrub-on .hero--scrub .hero__copy h1 { text-shadow: 0 4px 30px rgba(0,0,0,.45); }
+.scrub-on .hero--scrub .hero__hint { display: flex; flex-direction: column; align-items: center; gap: 10px; position: absolute; z-index: 3; left: 50%; bottom: 26px;
+  transform: translateX(-50%); color: #fff; font: 700 .72rem var(--font-display); letter-spacing: .18em; text-transform: uppercase; transition: opacity .5s; }
+.scrub-on .hero--scrub .hero__hint i { width: 22px; height: 36px; border: 2px solid rgba(255,255,255,.8); border-radius: 12px; position: relative; }
+.scrub-on .hero--scrub .hero__hint i::after { content: ""; position: absolute; left: 50%; top: 7px; width: 4px; height: 8px; margin-left: -2px; border-radius: 2px; background: var(--red); animation: hint8 1.6s infinite; }
+.scrub-on .hero--scrub.st1 .hero__hint { opacity: 0; }
+.scrub-on .scroll8 { display: none; }
+@keyframes hint8 { 0% { transform: translateY(0); opacity: 1; } 80% { transform: translateY(12px); opacity: 0; } 100% { opacity: 0; } }
+.scrub-on .hero--scrub .hero__copy { transform: none !important; opacity: 1 !important; }
+.scrub-on .hero--scrub .hero__copy .lead { color: #EDE8E8; }
+.scrub-on .hero--scrub .hero__proof span { color: #D9D3D3; }
+.scrub-on .hero--scrub .hero__grid { padding-block: 104px 48px; }
+@media (max-height: 800px) {
+  .scrub-on .hero--scrub .hero__grid { padding-block: 84px 24px; gap: 36px; }
+  .scrub-on .hero--scrub h1 { font-size: clamp(2.2rem, 7.2vh, 4rem); }
+  .scrub-on .hero--scrub .hero__copy .lead { font-size: .98rem; margin-top: 12px; }
+  .scrub-on .hero--scrub .hero__actions { margin-top: 18px; }
+  .scrub-on .hero--scrub .hero__actions .btn { padding-block: 12px; }
+  .scrub-on .hero--scrub .hero__proof { margin-top: 18px; padding-top: 14px; }
+  .scrub-on .hero--scrub .hero__proof b { font-size: 1.5rem; }
+  .scrub-on .hero--scrub .eyebrow { margin-bottom: 8px; }
+}
+@media (max-height: 640px) { .scrub-on .hero--scrub .hero__proof, .scrub-on .hero--scrub .eyebrow { display: none; } }
+.scrub-on .hero--scrub:has(.hvid.mini) .hero__stick { z-index: 120; }

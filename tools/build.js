@@ -341,8 +341,9 @@ function home() {
   }) + header(p, null) + `
 <main>
 <!-- 1 · Hero: ¿es para mí? -->
-<section class="hero hero--vid">
-  <div class="hero__bg" aria-hidden="true"><video class="hero__bgvid" src="assets/video/gt-dron.mp4" poster="assets/video/gt-dron-inicio.jpg" muted playsinline preload="auto"></video></div>
+<section class="hero hero--vid hero--scrub">
+  <div class="hero__stick">
+  <div class="hero__bg" aria-hidden="true"><video class="hero__bgvid" src="assets/video/gt-dron-scroll.mp4" poster="assets/video/gt-dron-inicio.jpg" muted playsinline preload="auto"></video></div>
   <svg class="hero__arc" viewBox="0 0 1600 800" aria-hidden="true"><path d="M60 780 C 380 120, 1220 120, 1540 780"/></svg>
   <div class="wrap hero__grid">
     <div class="hero__copy">
@@ -371,6 +372,8 @@ function home() {
       </div>
       <div class="hero__tag"><i>${ICON.check}</i><span><b>Un reporte regional</b><br>con la planilla de todos sus países</span></div>
     </div>
+  </div>
+    <span class="hero__hint" aria-hidden="true">Desliza para recorrer<i></i></span>
   </div>
 </section>
 <script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'Organization', '@id': DOMAIN + '/#org', name: 'The People Company', url: DOMAIN + '/', logo: DOMAIN + '/assets/img/logo-rojo.png', email: 'contactanos@thepeoplecompany.net', sameAs: ['https://www.linkedin.com/company/thepeoplecompanylatam/', 'https://www.facebook.com/THEPEOPLECO/', 'https://www.instagram.com/thepeoplecompanylatam/'], areaServed: COUNTRIES.map(c => ({ '@type': 'Country', name: c.name })), subOrganization: COUNTRIES.map(c => ({ '@id': DOMAIN + '/' + c.code + '/#local' })) })}</script>

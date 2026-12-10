@@ -145,7 +145,7 @@
     if (reduce) return;
 
     // Portada: el texto sube y se desvanece, la foto hace zoom suave
-    if (hero && heroCopy) {
+    if (hero && heroCopy && !document.documentElement.classList.contains('scrub-on')) {
       var h = hero.offsetHeight, p = Math.min(1, Math.max(0, y / h));
       heroCopy.style.transform = 'translateY(' + (p * -60) + 'px)';
       heroCopy.style.opacity = String(1 - p * 1.1);

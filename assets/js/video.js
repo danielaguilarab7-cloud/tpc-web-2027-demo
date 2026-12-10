@@ -24,7 +24,35 @@
   'use strict';
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var bg = document.querySelector('.hero__bgvid');
-  if (bg) {
+  var hero = document.querySelector('.hero--scrub');
+  var desk = window.matchMedia && matchMedia('(min-width: 901px)').matches;
+  if (bg && hero && desk && !reduce) {
+    // Recorrido con el scroll: el dron avanza según cuánto se baja; los textos y el video aparecen por etapas.
+    document.documentElement.classList.add('scrub-on');
+    bg.preload = 'auto'; bg.pause();
+    var cur = 0, want = 0, p = 0, raf = 0;
+    var stages = [[.06, 'st1'], [.16, 'st2'], [.28, 'st3'], [.40, 'st4']];
+    var measure = function () {
+      var r = hero.getBoundingClientRect(), span = hero.offsetHeight - innerHeight;
+      p = Math.min(1, Math.max(0, -r.top / (span || 1)));
+      hero.style.setProperty('--p', p.toFixed(3));
+      stages.forEach(function (st) { hero.classList.toggle(st[1], p >= st[0]); });
+      if (bg.duration) want = Math.min(1, p / .8) * (bg.duration - .05);
+    };
+    var tick = function () {
+      raf = 0;
+      cur += (want - cur) * .18;
+      if (Math.abs(want - cur) < .01) cur = want;
+      if (!bg.seeking && bg.readyState >= 1 && Math.abs(bg.currentTime - cur) > .015) bg.currentTime = cur;
+      if (cur !== want) raf = requestAnimationFrame(tick);
+    };
+    var onScroll = function () { measure(); if (!raf) raf = requestAnimationFrame(tick); };
+    addEventListener('scroll', onScroll, { passive: true });
+    addEventListener('resize', onScroll);
+    bg.addEventListener('loadedmetadata', onScroll);
+    onScroll();
+  } else if (bg) {
+    // Celular o "reducir movimiento": la toma corre sola una vez al irse la pantalla de carga.
     var started = false, doc = document.documentElement;
     var go = function () { if (started) return; started = true; bg.classList.add('on');
       if (reduce) { bg.addEventListener('loadedmetadata', function () { bg.currentTime = bg.duration - .05; }); bg.preload = 'auto'; return; }
