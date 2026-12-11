@@ -104,7 +104,7 @@ const SVC = [
     faq: c => [['¿Interrumpe mi operación?', 'Programamos el servicio fuera de su horario o por áreas.'],
       ['¿Qué productos usan?', 'Productos certificados, con fichas técnicas disponibles para su equipo.'],
       ['¿Entregan constancia?', 'Sí, después de cada servicio.']] },
-  { id: 'control-plagas', name: 'Control de plagas', short: 'Control de plagas', icon: 'bug', only: ['gt'],
+  { id: 'control-plagas', name: 'Control de plagas', short: 'Control de plagas', icon: 'bug', only: ['gt', 'hn'],
     h1: c => `Control de plagas en ${c.name}. <span class="red">Con plan y constancia.</span>`,
     intro: c => `Programas de control de plagas para oficinas, plantas, bodegas y comercios en ${c.name}, con productos registrados, técnicos capacitados y reporte de cada visita.`,
     inc: c => ['Inspección inicial y plan de control por áreas', 'Técnicos capacitados y con equipo de protección', 'Productos registrados con fichas técnicas', 'Reporte y constancia de cada visita', 'Frecuencia ajustada a su operación y auditorías'],
@@ -199,7 +199,7 @@ module.exports = function (ctx) {
       name: 'The People Company ' + c.name, url: `${DOMAIN}/${c.code}/`, telephone: c.phones[0][1],
       image: `${DOMAIN}/assets/img/paises/${c.code}-equipo.webp`, logo: `${DOMAIN}/assets/img/logo-rojo.png`,
       areaServed: { '@type': 'Country', name: c.name },
-      ...(L.noOffice ? {} : { address: { '@type': 'PostalAddress', ...(L.street ? { streetAddress: L.street } : {}), addressLocality: city, addressCountry: c.iso } }),
+      ...(L.noOffice ? {} : { address: { '@type': 'PostalAddress', ...(L.street ? { streetAddress: L.street } : {}), addressLocality: L.locality || city, ...(L.postal ? { postalCode: L.postal } : {}), addressCountry: c.iso } }),
       knowsAbout: svcFor(c).map(s => s.name),
       parentOrganization: { '@id': DOMAIN + '/#org' },
     };
